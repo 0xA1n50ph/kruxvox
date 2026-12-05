@@ -154,6 +154,7 @@ helper/               .NET loopback capture
 - [ ] Video export with audio
 - [ ] More layers (physics particles, imported meshes)
 - [ ] MIDI controller mapping for parameters
+- [ ] Visual identity and UI redesign
 
 ---
 
