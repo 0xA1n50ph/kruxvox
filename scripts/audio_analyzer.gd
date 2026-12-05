@@ -248,7 +248,7 @@ func _get_spectrum() -> AudioEffectSpectrumAnalyzerInstance:
 func load_file(path: String) -> bool:
 	var stream := _load_stream(path)
 	if stream == null:
-		last_error = "Não foi possível abrir: %s (use .wav, .ogg ou .mp3)" % path.get_file()
+		last_error = tr("Não foi possível abrir: %s (use .wav, .ogg ou .mp3)") % path.get_file()
 		return false
 	_stop_live()
 	_player.stream = stream
@@ -356,17 +356,17 @@ func start_loopback() -> void:
 	_stop_live()
 	var exe := _find_helper()
 	if exe == "":
-		last_error = "Helper não encontrado. Compile com: dotnet publish helper/LoopbackCapture -c Release -o tools/loopback"
+		last_error = tr("Helper não encontrado. Compile com: dotnet publish helper/LoopbackCapture -c Release -o tools/loopback")
 		return
 	_udp = PacketPeerUDP.new()
 	var err := _udp.bind(LOOPBACK_PORT, "127.0.0.1")
 	if err != OK:
-		last_error = "Não foi possível abrir a porta UDP %d (erro %d)" % [LOOPBACK_PORT, err]
+		last_error = tr("Não foi possível abrir a porta UDP %d (erro %d)") % [LOOPBACK_PORT, err]
 		_udp = null
 		return
 	_helper_pid = OS.create_process(exe, [str(LOOPBACK_PORT), str(OS.get_process_id())])
 	if _helper_pid <= 0:
-		last_error = "Falha ao iniciar %s" % exe
+		last_error = tr("Falha ao iniciar %s") % exe
 		_stop_loopback()
 		return
 	_player.stop()

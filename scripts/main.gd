@@ -16,7 +16,9 @@ const Randomizer := preload("res://scripts/randomizer.gd")
 const Presets := preload("res://scripts/presets.gd")
 const ControlPanel := preload("res://scripts/ui/control_panel.gd")
 const AppSettings := preload("res://scripts/app_settings.gd")
+const I18n := preload("res://scripts/i18n.gd")
 const SettingsMenu := preload("res://scripts/ui/settings_menu.gd")
+const Intro := preload("res://scripts/ui/intro.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
 
@@ -67,6 +69,8 @@ var bands_tex: ImageTexture
 
 var panel: ControlPanel
 var settings_menu: SettingsMenu
+## Splash + menu inicial; null depois de fechado (ou em --write-movie).
+var intro: Intro
 var hud: Label
 var hud_layer: CanvasLayer
 var file_dialog: FileDialog
@@ -103,6 +107,11 @@ func _ready() -> void:
 	audio = P.defaults(S.audio_schema())
 	settings = AppSettings.defaults()
 	AppSettings.load_into(settings, audio)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			settings.general.language = 1 if arg.get_slice("=", 1).begins_with("pt") else 0
+	# Antes de montar a interface, para os textos montados com tr() já saírem no idioma certo.
+	I18n.set_language(settings.general.language)
 	col_a = state.palette.a
 	col_b = state.palette.b
 	col_c = state.palette.c
@@ -140,6 +149,8 @@ func _ready() -> void:
 		elif arg == "--response":
 			state.response.enabled = true
 			panel.refresh()
+	if Engine.get_write_movie_path() == "" and not args.has("--no-intro"):
+		_show_intro()
 	if args.has("--loopback"):
 		analyzer.start_loopback()
 	elif not args.is_empty() and not args[0].begins_with("--"):
@@ -258,10 +269,22 @@ func _build_ui() -> void:
 	file_dialog = FileDialog.new()
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	file_dialog.filters = PackedStringArray(["*.wav, *.ogg, *.mp3 ; Áudio"])
+	file_dialog.filters = PackedStringArray(["*.wav, *.ogg, *.mp3 ; " + tr("Áudio")])
 	file_dialog.use_native_dialog = true
 	file_dialog.file_selected.connect(_load_file)
 	add_child(file_dialog)
+
+
+func _show_intro() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	intro = Intro.new()
+	layer.add_child(intro)
+	intro.setup()
+	intro.finished.connect(func() -> void:
+		intro = null
+		layer.queue_free())
 
 
 # --- Atualização por frame -----------------------------------------------------
@@ -372,45 +395,62 @@ func band_color(t: float) -> Color:
 func _update_hud() -> void:
 	var source: String
 	if analyzer.source == AudioAnalyzer.Source.LOOPBACK:
-		source = "AO VIVO: saída do Windows"
+		source = tr("AO VIVO: saída do Windows")
 		if not analyzer.is_helper_running():
-			source += "  — helper de captura parou (pressione M de novo)"
+			source += tr("  — helper de captura parou (pressione M de novo)")
 		elif not analyzer.is_loopback_receiving():
-			source += "  — aguardando som..."
+			source += tr("  — aguardando som...")
 	elif analyzer.source == AudioAnalyzer.Source.MIC:
-		source = "AO VIVO: entrada %s" % AudioServer.input_device
+		source = tr("AO VIVO: entrada %s") % AudioServer.input_device
 	elif analyzer.current_file != "":
 		source = "%s  %s / %s%s" % [
 			analyzer.current_file.get_file(),
 			_fmt_time(analyzer.get_position()),
 			_fmt_time(analyzer.get_length()),
-			"  [pausado]" if analyzer.is_paused() else "",
+			tr("  [pausado]") if analyzer.is_paused() else "",
 		]
 	else:
-		source = "Nenhum áudio — pressione M para usar o que está tocando no PC, ou arraste um .wav/.ogg/.mp3"
+		source = tr("Nenhum áudio — pressione M para usar o que está tocando no PC, ou arraste um .wav/.ogg/.mp3")
 	var active := PackedStringArray()
 	for id in layer_order:
 		if visuals[id].cfg.enabled:
-			active.append(visuals[id].title)
+			active.append(tr(visuals[id].title))
 	var lines := PackedStringArray([
 		source,
-		"Cena: %s   |   Camadas: %s   |   Câmera: %s" % [
-			scene_name, ", ".join(active) if not active.is_empty() else "nenhuma",
-			CameraRig.MODES[int(state.camera.mode)],
+		tr("Cena: %s   |   Camadas: %s   |   Câmera: %s") % [
+			scene_label(), ", ".join(active) if not active.is_empty() else tr("nenhuma"),
+			tr(CameraRig.MODES[int(state.camera.mode)]),
 		],
 		"Bass %.2f   Mid %.2f   High %.2f   |   %d FPS" % [analyzer.bass, analyzer.mid, analyzer.high, Engine.get_frames_per_second()],
 	])
 	if state.response.enabled:
 		var bar := "|".repeat(int(presence * 30.0)) + ".".repeat(30 - int(presence * 30.0))
-		lines.append("Resposta ao som [%s] %.2f   (complexidade %.2f)%s" % [
+		lines.append(tr("Resposta ao som [%s] %.2f   (complexidade %.2f)%s") % [
 			bar, presence, analyzer.complexity_raw,
-			"   — silêncio: nada a mostrar" if presence_target <= 0.0 else ""])
+			tr("   — silêncio: nada a mostrar") if presence_target <= 0.0 else ""])
 	if analyzer.last_error != "":
-		lines.append("ERRO: " + analyzer.last_error)
+		lines.append(tr("ERRO: %s") % analyzer.last_error)
 	if not panel.visible:
 		lines.append("")
-		lines.append("[Esc] configurações   [Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder")
+		lines.append(tr("[Esc] configurações   [Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder"))
 	hud.text = "\n".join(lines)
+
+
+## Nome da cena atual no idioma da interface. `scene_name` guarda a chave em português
+## ("Orbe", "colada"), com os sufixos "*" (mutada) e " (desfeito)" acumulados.
+func scene_label() -> String:
+	var core := scene_name
+	var tail := ""
+	while true:
+		if core.ends_with("*"):
+			core = core.trim_suffix("*")
+			tail = "*" + tail
+		elif core.ends_with(" (desfeito)"):
+			core = core.trim_suffix(" (desfeito)")
+			tail = tr(" (desfeito)") + tail
+		else:
+			break
+	return tr(core) + tail
 
 
 func _fmt_time(sec: float) -> String:
@@ -619,6 +659,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if intro:
+		return   # a intro trata as próprias teclas
 	if settings_menu.visible:
 		# Com o menu aberto, os atalhos do visualizador ficam desligados.
 		var k := event as InputEventKey
@@ -637,7 +679,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_TAB:
-			panel.visible = not panel.visible
+			# O painel vive na camada do HUD: com a interface escondida (H), Tab a reexibe
+			# já com o painel aberto.
+			if not hud_layer.visible:
+				hud_layer.visible = true
+				settings.video.hud = true
+				panel.visible = true
+			else:
+				panel.visible = not panel.visible
 		KEY_R:
 			randomize_scene()
 		KEY_T:

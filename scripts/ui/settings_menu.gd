@@ -1,5 +1,5 @@
 extends Control
-## Menu de configurações (tecla ESC): Vídeo, Gráficos e Áudio, mais "Sair".
+## Menu de configurações (tecla ESC): Geral (idioma), Vídeo, Gráficos e Áudio, mais "Sair".
 ## As linhas são geradas dos esquemas de app_settings.gd e escrevem em main.settings
 ## (e em main.audio, na parte "Análise do som"). Cada mudança é aplicada na hora;
 ## o arquivo é salvo ao fechar o menu e ao sair.
@@ -76,6 +76,8 @@ func setup(m: Node) -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
 
+	var general := _add_tab("Geral", PackedStringArray(["general"]))
+	_build_schema(general, "general", main.settings.general)
 	var video := _add_tab("Vídeo", PackedStringArray(["video"]))
 	_build_schema(video, "video", main.settings.video)
 	var graphics := _add_tab("Gráficos", PackedStringArray(["graphics"]))
@@ -147,18 +149,18 @@ func _build_schema(parent: VBoxContainer, section: String, values: Dictionary) -
 
 
 func _build_audio(parent: VBoxContainer) -> void:
-	_subtitle(parent, "Dispositivos")
+	_subtitle(parent, "DISPOSITIVOS")
 	_device_row(parent, "output_device", "Saída de som")
 	_device_row(parent, "input_device", "Entrada (microfone)")
-	_subtitle(parent, "Volume")
+	_subtitle(parent, "VOLUME")
 	_build_schema(parent, "sound", main.settings.sound)
-	_subtitle(parent, "Análise do som (como o visual reage)")
+	_subtitle(parent, "ANÁLISE DO SOM (COMO O VISUAL REAGE)")
 	_build_schema(parent, "analysis", main.audio)
 
 
 func _subtitle(parent: Container, text: String) -> void:
 	var l := Label.new()
-	l.text = text.to_upper()
+	l.text = text   # já em maiúsculas: a chave de tradução é o texto exato
 	l.add_theme_font_size_override("font_size", 13)
 	l.add_theme_color_override("font_color", Color(ACCENT, 0.95))
 	parent.add_child(l)

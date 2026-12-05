@@ -1,5 +1,5 @@
 extends RefCounted
-## Configurações do aplicativo (menu ESC): vídeo, gráficos e áudio.
+## Configurações do aplicativo (menu ESC): geral (idioma), vídeo, gráficos e áudio.
 ## Não fazem parte das receitas: ficam em user://settings.cfg e valem para qualquer cena.
 ## Cada seção é descrita por um esquema (params.gd), como o resto do projeto; o menu
 ## (ui/settings_menu.gd) é gerado a partir deles. A seção "analysis" é o próprio
@@ -8,9 +8,10 @@ extends RefCounted
 
 const P := preload("res://scripts/params.gd")
 const S := preload("res://scripts/scene_schema.gd")
+const I18n := preload("res://scripts/i18n.gd")
 
 const PATH := "user://settings.cfg"
-const SECTIONS := ["video", "graphics", "sound"]
+const SECTIONS := ["general", "video", "graphics", "sound"]
 
 const WINDOW_MODES := ["Janela", "Janela maximizada", "Tela cheia", "Tela cheia exclusiva"]
 const RESOLUTIONS := [
@@ -22,6 +23,12 @@ const DEFAULT_DEVICE := "Default"
 
 ## Argumentos de linha de comando que já definem a janela: respeitados, não sobrescritos.
 const WINDOW_ARGS := ["--resolution", "--fullscreen", "--maximized", "--windowed", "--position", "--screen"]
+
+
+static func general_schema() -> Array:
+	return [
+		P.e("language", "Idioma", I18n.LANGUAGES, 0),
+	]
 
 
 static func video_schema() -> Array:
@@ -71,6 +78,8 @@ static func sound_schema() -> Array:
 
 static func schema(section: String) -> Array:
 	match section:
+		"general":
+			return general_schema()
 		"video":
 			return video_schema()
 		"graphics":
@@ -167,6 +176,8 @@ static func apply(main: Node, settings: Dictionary, section: String, key: String
 	var v: Dictionary = settings[section]
 	var win: Window = main.get_window()
 	match key:
+		"language":
+			I18n.set_language(v.language)
 		"window_mode":
 			_apply_window_mode(win, v)
 		"resolution":

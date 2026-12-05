@@ -23,7 +23,7 @@ It blends the logic of a **video synthesizer** (oscillators, feedback and modula
 
 Everything is a **recipe**. Each scene is a set of parameters that can be randomized, mutated, undone, saved and reproduced from the same *seed*.
 
-> The in-app UI is in Portuguese.
+> The in-app UI is available in English and Portuguese (Settings → General → Language).
 
 ## Highlights
 

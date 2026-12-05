@@ -3,6 +3,8 @@ extends PanelContainer
 ## esquemas (params.gd) e escrevem direto nos dicionários de main.state / main.audio.
 ## refresh() sincroniza os controles depois de RANDOM, mutar, carregar cena etc.
 ## Clique direito em um slider volta ao valor padrão.
+## Textos fixos se traduzem sozinhos (i18n.gd); os montados em código (cabeçalhos
+## "+  título", lista de cenas, sufixo "batidas") são refeitos em _notification.
 
 const P := preload("res://scripts/params.gd")
 const S := preload("res://scripts/scene_schema.gd")
@@ -23,6 +25,9 @@ var _palette_pick: OptionButton
 var _presence_bar: ProgressBar
 var _complexity_bar: ProgressBar
 var _response_info: Label
+## Cabeçalhos recolhíveis: {"button", "title", "body"}.
+var _folds: Array[Dictionary] = []
+var _beats_spin: SpinBox
 
 
 func setup(m: Node) -> void:
@@ -122,7 +127,8 @@ func _build_random(root: VBoxContainer) -> void:
 	spin.min_value = 0
 	spin.max_value = 512
 	spin.step = 8
-	spin.suffix = "batidas"
+	_beats_spin = spin
+	spin.suffix = tr("batidas")
 	spin.tooltip_text = "0 = desligado"
 	spin.custom_minimum_size.x = 130
 	spin.value_changed.connect(func(v: float) -> void: main.auto_random_beats = int(v))
@@ -180,7 +186,7 @@ func _process(_delta: float) -> void:
 	var a = main.analyzer
 	_presence_bar.value = main.presence
 	_complexity_bar.value = a.complexity_raw
-	_response_info.text = "espalhamento %.2f · bandas ativas %.2f · fluxo %.2f · batidas %.2f" % [
+	_response_info.text = tr("espalhamento %.2f · bandas ativas %.2f · fluxo %.2f · batidas %.2f") % [
 		a.spread, a.active_ratio, a.flux, a.beat_density]
 
 
@@ -203,8 +209,8 @@ func _build_scenes(root: VBoxContainer) -> void:
 	_button(save_row, "Salvar", func() -> void:
 		var n := _scene_name.text.strip_edges()
 		if n == "":
-			n = main.scene_name
-		_set_status("Salva: %s" % n if main.save_current(n) else "Não foi possível salvar")
+			n = main.scene_label()
+		_set_status(tr("Salva: %s") % n if main.save_current(n) else tr("Não foi possível salvar"))
 		_refresh_scene_list())
 
 	var tools := HBoxContainer.new()
@@ -213,13 +219,13 @@ func _build_scenes(root: VBoxContainer) -> void:
 		var n := _selected_saved_name()
 		if n != "":
 			Presets.delete(n)
-			_set_status("Excluída: %s" % n)
+			_set_status(tr("Excluída: %s") % n)
 			_refresh_scene_list())
 	_button(tools, "Copiar JSON", func() -> void:
 		main.copy_json()
-		_set_status("Receita copiada para a área de transferência"))
+		_set_status(tr("Receita copiada para a área de transferência")))
 	_button(tools, "Colar JSON", func() -> void:
-		_set_status("Receita colada" if main.paste_json() else "A área de transferência não tem uma receita válida"))
+		_set_status(tr("Receita colada") if main.paste_json() else tr("A área de transferência não tem uma receita válida")))
 	_status = Label.new()
 	_status.modulate = Color(1, 1, 1, 0.6)
 	body.add_child(_status)
@@ -246,14 +252,8 @@ func _build_layers(root: VBoxContainer) -> void:
 		var margin := MarginContainer.new()
 		margin.add_theme_constant_override("margin_left", 14)
 		margin.add_child(sub)
-		var expand := _button(header, "+  " + v.title, Callable())
+		var expand := _fold_button(header, v.title, sub)
 		expand.flat = true
-		expand.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		expand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var title: String = v.title
-		expand.pressed.connect(func() -> void:
-			sub.visible = not sub.visible
-			expand.text = ("-  " if sub.visible else "+  ") + title)
 		var layer_id: String = id
 		var dice := _button(header, "Rnd", func() -> void: main.random_layer(layer_id))
 		dice.tooltip_text = "Sortear só esta camada"
@@ -326,23 +326,47 @@ func _build_audio(root: VBoxContainer) -> void:
 func _section(root: VBoxContainer, title: String, open: bool, section := "") -> VBoxContainer:
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var btn := Button.new()
-	btn.text = ("-  " if open else "+  ") + title
-	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.focus_mode = Control.FOCUS_NONE
+	var body := VBoxContainer.new()
+	body.visible = open
+	var btn := _fold_button(header, title, body)
 	btn.add_theme_font_size_override("font_size", 15)
-	header.add_child(btn)
 	if section != "":
 		var dice := _button(header, "Rnd", func() -> void: main.random_section(section))
 		dice.tooltip_text = "Sortear só esta parte"
-	var body := VBoxContainer.new()
-	body.visible = open
 	root.add_child(body)
+	return body
+
+
+## Botão "+  título" / "-  título" que mostra/esconde `body`. O texto é montado aqui
+## (tradução manual), então o auto-translate do botão fica desligado.
+func _fold_button(parent: Control, title: String, body: Control) -> Button:
+	var btn := Button.new()
+	btn.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.focus_mode = Control.FOCUS_NONE
+	parent.add_child(btn)
+	var fold := {"button": btn, "title": title, "body": body}
+	_folds.append(fold)
+	_update_fold(fold)
 	btn.pressed.connect(func() -> void:
 		body.visible = not body.visible
-		btn.text = ("-  " if body.visible else "+  ") + title)
-	return body
+		_update_fold(fold))
+	return btn
+
+
+func _update_fold(fold: Dictionary) -> void:
+	(fold.button as Button).text = ("-  " if (fold.body as Control).visible else "+  ") + tr(fold.title)
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or _scene_list == null:
+		return
+	for fold in _folds:
+		_update_fold(fold)
+	_beats_spin.suffix = tr("batidas")
+	_refresh_scene_list()
+	_status.text = ""
 
 
 func _param_row(parent: Container, values: Dictionary, p: Dictionary, on_change: Callable) -> void:
@@ -479,14 +503,17 @@ func _apply_seed_from_edit() -> void:
 
 
 func _refresh_scene_list() -> void:
+	var selected := _scene_list.selected
 	_scene_list.clear()
 	var builtin := Presets.builtin()
 	for i in builtin.size():
-		_scene_list.add_item("[%d] %s" % [i + 1, builtin[i].name])
+		_scene_list.add_item("[%d] %s" % [i + 1, tr(builtin[i].name)])
 		_scene_list.set_item_metadata(_scene_list.item_count - 1, {"builtin": i})
 	for n in Presets.list_saved():
-		_scene_list.add_item("Salva: " + n)
+		_scene_list.add_item(tr("Salva: %s") % n)
 		_scene_list.set_item_metadata(_scene_list.item_count - 1, {"saved": n})
+	if selected >= 0 and selected < _scene_list.item_count:
+		_scene_list.select(selected)
 
 
 func _selected_saved_name() -> String:
@@ -504,7 +531,7 @@ func _load_selected_scene() -> void:
 		main.load_builtin(meta.builtin)
 	else:
 		main.load_saved(meta.saved)
-	_scene_name.text = main.scene_name
+	_scene_name.text = main.scene_label()
 	refresh()
 
 
