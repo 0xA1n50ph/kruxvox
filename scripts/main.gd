@@ -15,6 +15,8 @@ const CameraRig := preload("res://scripts/camera_rig.gd")
 const Randomizer := preload("res://scripts/randomizer.gd")
 const Presets := preload("res://scripts/presets.gd")
 const ControlPanel := preload("res://scripts/ui/control_panel.gd")
+const AppSettings := preload("res://scripts/app_settings.gd")
+const SettingsMenu := preload("res://scripts/ui/settings_menu.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
 
@@ -41,6 +43,8 @@ var layer_order: Array[String] = []
 
 var state := {}
 var audio := {}
+## Configurações do app (menu ESC, app_settings.gd): vídeo, gráficos, som. Não entram nas receitas.
+var settings := {}
 var locks := {"layers": false, "palette": false, "camera": false, "post": false, "env": false}
 var seed_value := 0
 var scene_name := "Orbe"
@@ -55,11 +59,14 @@ var display: TextureRect
 var display_mat: ShaderMaterial
 var kaleid_rot := 0.0
 var fb_shift_y := 0.0
+## Fração da resolução da janela usada pelos buffers de feedback (configuração "Gráficos").
+var post_scale := 1.0
 
 var bands_img: Image
 var bands_tex: ImageTexture
 
 var panel: ControlPanel
+var settings_menu: SettingsMenu
 var hud: Label
 var hud_layer: CanvasLayer
 var file_dialog: FileDialog
@@ -94,6 +101,8 @@ func _ready() -> void:
 		"response": P.defaults(S.response_schema()),
 	}
 	audio = P.defaults(S.audio_schema())
+	settings = AppSettings.defaults()
+	AppSettings.load_into(settings, audio)
 	col_a = state.palette.a
 	col_b = state.palette.b
 	col_c = state.palette.c
@@ -115,6 +124,7 @@ func _ready() -> void:
 
 	get_window().files_dropped.connect(_on_files_dropped)
 	get_window().size_changed.connect(_resize)
+	AppSettings.apply_all(self, settings)
 	_resize()
 
 	var args := OS.get_cmdline_user_args()
@@ -125,6 +135,8 @@ func _ready() -> void:
 			apply_seed(int(arg.get_slice("=", 1)))
 		elif arg == "--panel":
 			panel.visible = true
+		elif arg == "--settings":
+			settings_menu.open()
 		elif arg == "--response":
 			state.response.enabled = true
 			panel.refresh()
@@ -188,8 +200,9 @@ func _resize() -> void:
 	var s := get_window().size
 	s = Vector2i(maxi(s.x, 16), maxi(s.y, 16))
 	scene_vp.size = s
+	var fb_size := Vector2i(maxi(roundi(s.x * post_scale), 16), maxi(roundi(s.y * post_scale), 16))
 	for vp in fb_vps:
-		vp.size = s
+		vp.size = fb_size
 	for m in fb_mats:
 		m.set_shader_parameter("aspect", float(s.x) / s.y)
 
@@ -233,6 +246,14 @@ func _build_ui() -> void:
 	hud_layer.add_child(panel)
 	panel.setup(self)
 	panel.visible = false
+
+	# Camada própria: continua visível mesmo com o HUD escondido (H).
+	var menu_layer := CanvasLayer.new()
+	menu_layer.layer = 10
+	add_child(menu_layer)
+	settings_menu = SettingsMenu.new()
+	menu_layer.add_child(settings_menu)
+	settings_menu.setup(self)
 
 	file_dialog = FileDialog.new()
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -388,7 +409,7 @@ func _update_hud() -> void:
 		lines.append("ERRO: " + analyzer.last_error)
 	if not panel.visible:
 		lines.append("")
-		lines.append("[Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder")
+		lines.append("[Esc] configurações   [Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder")
 	hud.text = "\n".join(lines)
 
 
@@ -581,7 +602,30 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 	_load_file(files[0])
 
 
+func save_settings() -> void:
+	settings.video.window_mode = AppSettings.window_mode_index(get_window())
+	settings.video.hud = hud_layer.visible
+	settings.sound.output_device = AudioServer.output_device
+	settings.sound.input_device = AudioServer.input_device
+	AppSettings.save(settings, audio)
+
+
+func quit_app() -> void:
+	get_tree().quit()
+
+
+func _exit_tree() -> void:
+	save_settings()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if settings_menu.visible:
+		# Com o menu aberto, os atalhos do visualizador ficam desligados.
+		var k := event as InputEventKey
+		if k and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
+			settings_menu.close()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed:
 		get_viewport().gui_release_focus()
 		return
@@ -630,8 +674,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			panel.refresh()
 		KEY_H:
 			hud_layer.visible = not hud_layer.visible
+			settings.video.hud = hud_layer.visible
 		KEY_F:
-			var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			var full := get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+			settings.video.window_mode = 0 if full else 2
+			AppSettings.apply(self, settings, "video", "window_mode")
 		KEY_ESCAPE:
-			get_tree().quit()
+			settings_menu.open()

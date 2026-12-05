@@ -341,7 +341,13 @@ func next_input_device() -> void:
 	if list.is_empty():
 		return
 	var idx := list.find(AudioServer.input_device)
-	AudioServer.input_device = list[(idx + 1) % list.size()]
+	set_input_device(list[(idx + 1) % list.size()])
+
+
+func set_input_device(device: String) -> void:
+	if AudioServer.input_device == device:
+		return
+	AudioServer.input_device = device
 	if source == Source.MIC:
 		start_mic()
 

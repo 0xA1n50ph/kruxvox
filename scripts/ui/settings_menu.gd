@@ -1,0 +1,331 @@
+extends Control
+## Menu de configurações (tecla ESC): Vídeo, Gráficos e Áudio, mais "Sair".
+## As linhas são geradas dos esquemas de app_settings.gd e escrevem em main.settings
+## (e em main.audio, na parte "Análise do som"). Cada mudança é aplicada na hora;
+## o arquivo é salvo ao fechar o menu e ao sair.
+
+const P := preload("res://scripts/params.gd")
+const S := preload("res://scripts/scene_schema.gd")
+const AppSettings := preload("res://scripts/app_settings.gd")
+
+const PANEL_SIZE := Vector2(700, 620)
+const LABEL_W := 250.0
+const ACCENT := Color(0.62, 0.36, 1.0)
+
+var main: Node
+var _bindings: Array[Dictionary] = []
+var _tabs: TabContainer
+## Seções editadas por cada aba (para "Restaurar padrões").
+var _tab_sections: Array[PackedStringArray] = []
+var _devices := {}   # "output_device"/"input_device" -> OptionButton
+var _back: Button
+var _quit_dialog: ConfirmationDialog
+
+
+func setup(m: Node) -> void:
+	main = m
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visible = false
+	var th := Theme.new()
+	th.default_font_size = 15
+	theme = th
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = PANEL_SIZE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.03, 0.065, 0.97)
+	style.border_color = Color(ACCENT, 0.7)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(22)
+	style.shadow_color = Color(ACCENT, 0.18)
+	style.shadow_size = 24
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 14)
+	panel.add_child(root)
+
+	var header := HBoxContainer.new()
+	root.add_child(header)
+	var title := Label.new()
+	title.text = "CONFIGURAÇÕES"
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(0.86, 0.7, 1.0))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var hint := Label.new()
+	hint.text = "Esc para voltar"
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	header.add_child(hint)
+
+	_tabs = TabContainer.new()
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(_tabs)
+
+	var video := _add_tab("Vídeo", PackedStringArray(["video"]))
+	_build_schema(video, "video", main.settings.video)
+	var graphics := _add_tab("Gráficos", PackedStringArray(["graphics"]))
+	_build_schema(graphics, "graphics", main.settings.graphics)
+	var sound := _add_tab("Áudio", PackedStringArray(["sound", "analysis"]))
+	_build_audio(sound)
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 10)
+	root.add_child(footer)
+	_button(footer, "Restaurar padrões da aba", _restore_tab_defaults)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(spacer)
+	var quit := _button(footer, "Sair do KRUXVOX", func() -> void: _quit_dialog.popup_centered())
+	quit.add_theme_color_override("font_color", Color(1.0, 0.45, 0.55))
+	quit.add_theme_color_override("font_hover_color", Color(1.0, 0.6, 0.68))
+	_back = _button(footer, "Voltar", close)
+
+	_quit_dialog = ConfirmationDialog.new()
+	_quit_dialog.title = "Sair"
+	_quit_dialog.dialog_text = "Fechar o KRUXVOX?"
+	_quit_dialog.ok_button_text = "Sair"
+	_quit_dialog.cancel_button_text = "Cancelar"
+	_quit_dialog.confirmed.connect(main.quit_app)
+	add_child(_quit_dialog)
+
+
+# --- Abrir / fechar ------------------------------------------------------------
+
+func open() -> void:
+	main.settings.video.window_mode = AppSettings.window_mode_index(get_window())
+	_refresh_devices()
+	refresh()
+	visible = true
+	_back.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	_quit_dialog.hide()
+	main.save_settings()
+
+
+# --- Construção ----------------------------------------------------------------
+
+func _add_tab(title: String, sections: PackedStringArray) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs.add_child(scroll)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, title)
+	_tab_sections.append(sections)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	scroll.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	margin.add_child(box)
+	return box
+
+
+func _build_schema(parent: VBoxContainer, section: String, values: Dictionary) -> void:
+	for p: Dictionary in AppSettings.schema(section):
+		_row(parent, section, values, p)
+
+
+func _build_audio(parent: VBoxContainer) -> void:
+	_subtitle(parent, "Dispositivos")
+	_device_row(parent, "output_device", "Saída de som")
+	_device_row(parent, "input_device", "Entrada (microfone)")
+	_subtitle(parent, "Volume")
+	_build_schema(parent, "sound", main.settings.sound)
+	_subtitle(parent, "Análise do som (como o visual reage)")
+	_build_schema(parent, "analysis", main.audio)
+
+
+func _subtitle(parent: Container, text: String) -> void:
+	var l := Label.new()
+	l.text = text.to_upper()
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", Color(ACCENT, 0.95))
+	parent.add_child(l)
+
+
+func _row(parent: Container, section: String, values: Dictionary, p: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+	var binding := {"section": section, "values": values, "p": p}
+	var changed := func(v: Variant) -> void:
+		values[p.id] = v
+		_on_changed(section, p.id)
+	match p.type:
+		"float", "int":
+			_label(row, p.label)
+			var s := HSlider.new()
+			s.min_value = p.min
+			s.max_value = p.max
+			s.step = 1.0 if p.type == "int" else (p.max - p.min) / 100.0
+			s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(s)
+			var val := Label.new()
+			val.custom_minimum_size.x = 64
+			val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			row.add_child(val)
+			s.value_changed.connect(func(v: float) -> void:
+				val.text = _fmt(p, v)
+				changed.call(int(v) if p.type == "int" else v))
+			binding.control = s
+			binding.value_label = val
+		"bool":
+			var cb := CheckButton.new()
+			cb.text = p.label
+			cb.toggled.connect(func(on: bool) -> void: changed.call(on))
+			row.add_child(cb)
+			binding.control = cb
+		"enum":
+			_label(row, p.label)
+			var ob := OptionButton.new()
+			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			for opt in p.options:
+				ob.add_item(opt)
+			ob.item_selected.connect(func(idx: int) -> void: changed.call(idx))
+			row.add_child(ob)
+			binding.control = ob
+	if p.has("hint"):
+		row.tooltip_text = p.hint
+		for c in row.get_children():
+			(c as Control).tooltip_text = p.hint
+	_bindings.append(binding)
+
+
+func _device_row(parent: Container, key: String, label: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+	_label(row, label)
+	var ob := OptionButton.new()
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.clip_text = true
+	ob.item_selected.connect(func(idx: int) -> void:
+		main.settings.sound[key] = ob.get_item_text(idx)
+		_on_changed("sound", key))
+	row.add_child(ob)
+	_devices[key] = ob
+
+
+func _refresh_devices() -> void:
+	var lists := {
+		"output_device": AudioServer.get_output_device_list(),
+		"input_device": AudioServer.get_input_device_list(),
+	}
+	for key: String in _devices:
+		var ob: OptionButton = _devices[key]
+		ob.clear()
+		var current: String = main.settings.sound[key]
+		for dev: String in lists[key]:
+			ob.add_item(dev)
+			if dev == current:
+				ob.select(ob.item_count - 1)
+		if ob.selected < 0 and ob.item_count > 0:
+			ob.select(0)
+
+
+func _button(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func _label(parent: Control, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.custom_minimum_size.x = LABEL_W
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(l)
+
+
+func _fmt(p: Dictionary, v: float) -> String:
+	match p.get("fmt", ""):
+		"percent":
+			return "%d%%" % roundi(v * 100.0)
+		"percent100":
+			return "%d%%" % roundi(v)
+	if p.type == "int":
+		return str(int(v))
+	return "%.1f" % v if p.max - p.min > 3.0 else "%.2f" % v
+
+
+# --- Mudanças ------------------------------------------------------------------
+
+func _on_changed(section: String, key: String) -> void:
+	if section == "analysis":
+		main.panel.refresh()   # main copia main.audio para o analisador a cada frame
+	else:
+		AppSettings.apply(main, main.settings, section, key)
+	_update_enabled()
+
+
+func _restore_tab_defaults() -> void:
+	for section: String in _tab_sections[_tabs.current_tab]:
+		if section == "analysis":
+			P.reset(S.audio_schema(), main.audio)
+			main.panel.refresh()
+			continue
+		var values: Dictionary = main.settings[section]
+		P.reset(AppSettings.schema(section), values)
+		if section == "sound":
+			values.output_device = AppSettings.DEFAULT_DEVICE
+			values.input_device = AppSettings.DEFAULT_DEVICE
+		for key: String in values:
+			AppSettings.apply(main, main.settings, section, key)
+	_refresh_devices()
+	refresh()
+
+
+func refresh() -> void:
+	for b in _bindings:
+		var p: Dictionary = b.p
+		var v: Variant = b.values.get(p.id, p.default)
+		match p.type:
+			"float", "int":
+				(b.control as HSlider).set_value_no_signal(v)
+				(b.value_label as Label).text = _fmt(p, v)
+			"bool":
+				(b.control as BaseButton).set_pressed_no_signal(v)
+			"enum":
+				(b.control as OptionButton).select(int(v))
+	_update_enabled()
+
+
+## Desabilita o que não tem efeito na combinação atual.
+func _update_enabled() -> void:
+	var v: Dictionary = main.settings.video
+	var g: Dictionary = main.settings.graphics
+	for b in _bindings:
+		var off := false
+		match b.p.id:
+			"resolution":
+				off = v.window_mode != 0
+			"fsr_sharpness":
+				off = g.upscaler == 0
+		if b.control is HSlider:
+			(b.control as HSlider).editable = not off
+		elif b.control is BaseButton:
+			(b.control as BaseButton).disabled = off
