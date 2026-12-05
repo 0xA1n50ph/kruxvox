@@ -1,0 +1,39 @@
+# ── Godot 4 ───────────────────────────────────────────────
+# Cache de importação/editor (regenerado automaticamente)
+.godot/
+/android/
+# Builds exportados
+/build/
+/export/
+*.pck
+# Logs de crash do Mono/.NET
+mono_crash.*.json
+
+# ── Helper de loopback (.NET) ─────────────────────────────
+# Gerar com: dotnet publish helper/LoopbackCapture -c Release -o tools/loopback
+helper/**/bin/
+helper/**/obj/
+/tools/loopback/
+*.user
+.vs/
+
+# ── Saídas locais ─────────────────────────────────────────
+# Frames de --write-movie e capturas
+/out/
+/renders/
+# Músicas de teste (não versionar áudio pessoal)
+/songs/
+/audio/
+
+# ── Sistema / editores ────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~
+.vscode/
+.idea/
+
+# ── Claude Code (configurações locais) ────────────────────
+.claude/settings.local.json
