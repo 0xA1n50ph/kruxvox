@@ -1,0 +1,141 @@
+name: Build
+
+# Execução apenas manual (Actions → Build → Run workflow). Sem triggers de push/PR.
+on:
+  workflow_dispatch:
+    inputs:
+      godot_version:
+        description: "Versão do Godot (tag de godotengine/godot-builds, ex.: 4.7-stable)"
+        required: true
+        default: "4.7-stable"
+      export_mode:
+        description: "Tipo de export"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+      app_version:
+        description: "Versão da aplicação (usada no instalador, ex.: 0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: ${{ inputs.godot_version }}
+      EXPORT_MODE: ${{ inputs.export_mode }}
+      APP_VERSION: ${{ inputs.app_version }}
+      BUILD_DIR: build/windows
+      INSTALLER_DIR: build/installer
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache Godot e export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-${{ inputs.godot_version }}-win64
+
+      - name: Baixar Godot e export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          $base = "https://github.com/godotengine/godot-builds/releases/download/$env:GODOT_VERSION"
+          $godotDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Force $godotDir | Out-Null
+
+          Invoke-WebRequest "$base/Godot_v$($env:GODOT_VERSION)_win64.exe.zip" -OutFile "$godotDir/godot.zip"
+          Expand-Archive "$godotDir/godot.zip" -DestinationPath $godotDir -Force
+          Remove-Item "$godotDir/godot.zip"
+
+          # Modo self-contained: com "._sc_" ao lado do executável, o Godot usa editor_data/
+          # na mesma pasta (templates em editor_data/export_templates/<versão com ponto>, ex.: 4.7.stable).
+          New-Item -ItemType File -Force "$godotDir/._sc_" | Out-Null
+          $tplVersion = $env:GODOT_VERSION -replace '-', '.'
+          $tplDir = Join-Path $godotDir "editor_data/export_templates/$tplVersion"
+          New-Item -ItemType Directory -Force $tplDir | Out-Null
+          Invoke-WebRequest "$base/Godot_v$($env:GODOT_VERSION)_export_templates.tpz" -OutFile "$godotDir/templates.zip"
+          Expand-Archive "$godotDir/templates.zip" -DestinationPath "$godotDir/tpl" -Force
+          Copy-Item "$godotDir/tpl/templates/*" $tplDir -Recurse -Force
+          Remove-Item "$godotDir/templates.zip", "$godotDir/tpl" -Recurse -Force
+
+      - name: Localizar executável do Godot
+        run: |
+          $exe = Get-ChildItem (Join-Path $env:RUNNER_TEMP "godot") -Filter "*_console.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Executável console do Godot não encontrado" }
+          "GODOT=$($exe.FullName)" >> $env:GITHUB_ENV
+
+      - name: Importar assets
+        run: |
+          & $env:GODOT --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::--import retornou $LASTEXITCODE" }
+
+      - name: Exportar projeto (Windows Desktop)
+        run: |
+          New-Item -ItemType Directory -Force $env:BUILD_DIR | Out-Null
+          & $env:GODOT --headless --path . "--export-$env:EXPORT_MODE" "Windows Desktop" "$env:BUILD_DIR/KRUXVOX.exe"
+          if (-not (Test-Path "$env:BUILD_DIR/KRUXVOX.exe")) { throw "Export falhou: KRUXVOX.exe não foi gerado" }
+
+      - name: Compilar helper de loopback
+        run: |
+          # O jogo exportado procura o helper em loopback/LoopbackCapture.exe ao lado do executável.
+          # Self-contained: o usuário final não precisa instalar o runtime .NET 9.
+          dotnet publish helper/LoopbackCapture -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o "$env:BUILD_DIR/loopback"
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou" }
+          Get-ChildItem "$env:BUILD_DIR/loopback" -Filter *.pdb | Remove-Item
+
+      - name: Listar saída
+        run: Get-ChildItem $env:BUILD_DIR -Recurse | Select-Object FullName, Length
+
+      - name: Instalar Inno Setup
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar o Inno Setup" }
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe não encontrado" }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Gerar instalador
+        run: |
+          $src = (Resolve-Path $env:BUILD_DIR).Path
+          New-Item -ItemType Directory -Force $env:INSTALLER_DIR | Out-Null
+          $out = (Resolve-Path $env:INSTALLER_DIR).Path
+          & $env:ISCC "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$src" "/DOutputDir=$out" installer/kruxvox.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC falhou ($LASTEXITCODE)" }
+          Get-ChildItem $out | Select-Object Name, Length
+
+      - name: Upload do build (portátil)
+        uses: actions/upload-artifact@v4
+        with:
+          name: KRUXVOX-windows-${{ inputs.export_mode }}-${{ inputs.app_version }}-portable
+          path: ${{ env.BUILD_DIR }}
+          if-no-files-found: error
+
+      - name: Upload do instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: KRUXVOX-windows-${{ inputs.export_mode }}-${{ inputs.app_version }}-setup
+          path: ${{ env.INSTALLER_DIR }}/*.exe
+          if-no-files-found: error
