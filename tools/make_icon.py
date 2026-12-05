@@ -1,8 +1,12 @@
-"""Gera o ícone do KRUXVOX: icon.svg (projeto Godot) e icon.ico (exe + instalador).
+"""Gera a identidade visual do KRUXVOX:
+icon.svg (projeto Godot), icon.ico (exe + instalador) e splash.png (boot splash).
 
 Motivo: um "orbe" central pulsando dentro de um túnel de anéis (as camadas 3D),
 cercado por um espectro radial simétrico (as 64 bandas de áudio), em neon
 magenta → violeta → ciano sobre fundo escuro.
+
+Splash: emblema (o ícone sem o fundo) + nome em Monoton (linhas concêntricas,
+ecoando o túnel) e subtítulo em Michroma. Fontes OFL em tools/fonts/.
 
 Uso: python tools/make_icon.py   (requer Pillow). A mesma geometria alimenta o SVG
 e a renderização raster, então os dois ficam idênticos.
@@ -11,7 +15,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = 1024          # canvas lógico
@@ -89,7 +93,7 @@ def build_svg():
 
 
 # ── Raster (supersampling 4x) ───────────────────────────────
-def render(size):
+def render(size, background=True):
     k = 4 * size / S
     W = round(S * k)
 
@@ -104,7 +108,8 @@ def render(size):
     mask = Image.new("L", (W, W), 0)
     ImageDraw.Draw(mask).rounded_rectangle([sc(16), sc(16), sc(S - 16), sc(S - 16)], radius=sc(200), fill=255)
     img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    img.paste(grad, (0, 0), mask)
+    if background:
+        img.paste(grad, (0, 0), mask)
 
     for pass_w, op in ((2.6, 0.22), (1.0, 1.0)):
         layer = Image.new("RGBA", (W, W), (0, 0, 0, 0))
@@ -147,6 +152,65 @@ def render(size):
     return img
 
 
+# ── Splash ──────────────────────────────────────────────────
+FONTS = os.path.join(ROOT, "tools", "fonts")
+SPLASH_W, SPLASH_H = 1600, 900
+SPLASH_BG = (0, 0, 0)            # igual a application/boot_splash/bg_color
+
+
+def h_gradient(w, h):
+    g = Image.new("RGBA", (256, 1))
+    for x in range(256):
+        g.putpixel((x, 0), grad3(x / 255) + (255,))
+    return g.resize((w, h), Image.BILINEAR)
+
+
+def text_layer(text, font, tracking=0):
+    """Texto com gradiente horizontal magenta → ciano, recortado no tamanho exato."""
+    widths = [font.getlength(ch) for ch in text]
+    w = round(sum(widths) + tracking * (len(text) - 1))
+    asc, desc = font.getmetrics()
+    mask = Image.new("L", (w + 4, asc + desc + 4), 0)
+    d = ImageDraw.Draw(mask)
+    x = 2
+    for ch, cw in zip(text, widths):
+        d.text((x, 2), ch, font=font, fill=255)
+        x += cw + tracking
+    mask = mask.crop(mask.getbbox())
+    layer = h_gradient(*mask.size)
+    layer.putalpha(mask)
+    return layer
+
+
+def paste_glow(canvas, layer, cx, top, glow_radius, glow_alpha):
+    x = round(cx - layer.width / 2)
+    pad = glow_radius * 3
+    glow = Image.new("RGBA", (layer.width + 2 * pad, layer.height + 2 * pad), (0, 0, 0, 0))
+    glow.alpha_composite(layer, (pad, pad))
+    glow = glow.filter(ImageFilter.GaussianBlur(glow_radius))
+    glow.putalpha(glow.getchannel("A").point(lambda a: round(a * glow_alpha)))
+    canvas.alpha_composite(glow, (x - pad, top - pad))
+    canvas.alpha_composite(layer, (x, top))
+    return top + layer.height
+
+
+def build_splash():
+    img = Image.new("RGBA", (SPLASH_W, SPLASH_H), SPLASH_BG + (255,))
+    cx = SPLASH_W / 2
+
+    emblem = render(400, background=False)
+    img.alpha_composite(emblem, (round(cx - 200), 105))
+
+    title = text_layer("KRUXVOX", ImageFont.truetype(os.path.join(FONTS, "Monoton-Regular.ttf"), 150), tracking=14)
+    bottom = paste_glow(img, title, cx, 555, glow_radius=18, glow_alpha=0.55)
+
+    sub = text_layer("AUDIO  ·  REACTIVE  ·  VISUALS",
+                     ImageFont.truetype(os.path.join(FONTS, "Michroma-Regular.ttf"), 24), tracking=9)
+    sub.putalpha(sub.getchannel("A").point(lambda a: round(a * 0.8)))
+    paste_glow(img, sub, cx, bottom + 52, glow_radius=6, glow_alpha=0.35)
+    return img.convert("RGB")
+
+
 def main():
     with open(os.path.join(ROOT, "icon.svg"), "w", encoding="utf-8", newline="\n") as f:
         f.write(build_svg())
@@ -156,7 +220,8 @@ def main():
                   sizes=[(s, s) for s in sizes], append_images=imgs[:-1])
     if len(sys.argv) > 1:  # preview opcional: python tools/make_icon.py preview.png
         render(1024).save(sys.argv[1])
-    print("icon.svg e icon.ico gerados")
+    build_splash().save(os.path.join(ROOT, "splash.png"), optimize=True)
+    print("icon.svg, icon.ico e splash.png gerados")
 
 
 if __name__ == "__main__":
