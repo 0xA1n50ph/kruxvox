@@ -169,14 +169,14 @@ jobs:
           Get-ChildItem $out | Select-Object Name, Length
 
       - name: Upload do build (portátil)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KRUXVOX-windows-${{ inputs.export_mode }}-${{ inputs.app_version }}-portable
           path: ${{ env.BUILD_DIR }}
           if-no-files-found: error
 
       - name: Upload do instalador
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KRUXVOX-windows-${{ inputs.export_mode }}-${{ inputs.app_version }}-setup
           path: ${{ env.INSTALLER_DIR }}/*.exe
