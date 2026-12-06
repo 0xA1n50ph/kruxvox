@@ -12,7 +12,7 @@ const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" wid
 const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.7v8.6c0 .62.68 1 1.2.66l6.5-4.3c.47-.31.47-1 0-1.32l-6.5-4.3c-.52-.34-1.2.04-1.2.66Z"/></svg>';
 
 const videos = [...document.querySelectorAll('video[data-loop]')];
-const boxOf = v => v.closest('[data-loop-box]') || v.closest('.panel, .frame, figure') || v.parentElement;
+const boxOf = v => (v.dataset.pauseIn && document.querySelector(v.dataset.pauseIn)) || v.closest('[data-loop-box]') || v.closest('.panel, .frame, figure') || v.parentElement;
 
 function load(v) {
   if (v.dataset.loaded) return;
