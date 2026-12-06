@@ -73,7 +73,7 @@ jobs:
 
       - name: Cache Godot e export templates
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/godot
           key: godot-${{ inputs.godot_version }}-win64
