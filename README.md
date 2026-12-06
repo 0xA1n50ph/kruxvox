@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="KRUXVOX — audio · reactive · visuals" width="560">
+
 # K R U X V O X
 
 **A procedural 3D video oscillator, driven by sound.**
@@ -7,7 +9,7 @@
 *From silence to image: every frequency becomes shape, light and motion.*
 
 ![Godot](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
-![Renderer](https://img.shields.io/badge/render-Forward%2B%20%C2%B7%20D3D12-8A2BE2)
+![Renderer](https://img.shields.io/badge/render-Forward%2B%20%C2%B7%20D3D12-18191B)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Status](https://img.shields.io/badge/status-prototype-orange)
 
@@ -154,7 +156,7 @@ helper/               .NET loopback capture
 - [ ] Video export with audio
 - [ ] More layers (physics particles, imported meshes)
 - [ ] MIDI controller mapping for parameters
-- [ ] Visual identity and UI redesign
+- [x] Visual identity and UI redesign
 
 ---
 
