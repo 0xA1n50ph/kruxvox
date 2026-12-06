@@ -1,6 +1,9 @@
 name: Build
 
 # Execução apenas manual (Actions → Build → Run workflow). Sem triggers de push/PR.
+# Em modo "release", além dos artifacts, publica a GitHub Release v<app_version> com o instalador e o
+# zip portátil (falha antes do build se a versão for inválida ou se essa release já existir).
+# Em modo "debug", só gera os artifacts.
 on:
   workflow_dispatch:
     inputs:
@@ -17,7 +20,7 @@ on:
           - release
           - debug
       app_version:
-        description: "Versão da aplicação (usada no instalador, ex.: 0.1.0)"
+        description: "Versão da aplicação (instalador e, em modo release, a tag v<versão> da release; ex.: 0.1.0)"
         required: true
         default: "0.1.0"
 
@@ -29,6 +32,8 @@ jobs:
     name: Windows x86_64
     runs-on: windows-latest
     timeout-minutes: 30
+    permissions:
+      contents: write   # publicar a release (modo release)
     env:
       GODOT_VERSION: ${{ inputs.godot_version }}
       EXPORT_MODE: ${{ inputs.export_mode }}
@@ -42,6 +47,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validar versão da release
+        if: inputs.export_mode == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:APP_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "app_version '$env:APP_VERSION' inválida: use X.Y.Z (ex.: 0.2.0)" }
+          $tag = "v$env:APP_VERSION"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) { throw "A release $tag já existe. Use uma nova versão ou apague a release antes." }
+          $global:LASTEXITCODE = 0
 
       - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
@@ -139,3 +155,46 @@ jobs:
           name: KRUXVOX-windows-${{ inputs.export_mode }}-${{ inputs.app_version }}-setup
           path: ${{ env.INSTALLER_DIR }}/*.exe
           if-no-files-found: error
+
+      - name: Compactar build portátil
+        if: inputs.export_mode == 'release'
+        run: |
+          # O zip abre numa pasta KRUXVOX/ com KRUXVOX.exe e loopback/
+          $stage = Join-Path $env:RUNNER_TEMP "portable"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item $env:BUILD_DIR (Join-Path $stage "KRUXVOX") -Recurse -Force
+          New-Item -ItemType Directory -Force build/release | Out-Null
+          $zip = "build/release/KRUXVOX-$($env:APP_VERSION)-windows-portable.zip"
+          Compress-Archive -Path (Join-Path $stage "KRUXVOX") -DestinationPath $zip -CompressionLevel Optimal -Force
+          Copy-Item "$env:INSTALLER_DIR/KRUXVOX-Setup-$($env:APP_VERSION).exe" build/release/
+          Get-ChildItem build/release | Select-Object Name, Length
+
+      - name: Publicar release
+        if: inputs.export_mode == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v$env:APP_VERSION"
+          $files = Get-ChildItem build/release -File | Sort-Object Name
+          $sums = $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $notes = @(
+            "KRUXVOX $env:APP_VERSION for Windows (64-bit, Direct3D 12).",
+            "",
+            "| File | What it is |",
+            "| --- | --- |",
+            "| ``KRUXVOX-Setup-$($env:APP_VERSION).exe`` | Installer. Installs for your user (no admin rights), adds a Start menu entry and an uninstaller. |",
+            "| ``KRUXVOX-$($env:APP_VERSION)-windows-portable.zip`` | Portable build. Unzip anywhere and run ``KRUXVOX.exe``; the loopback helper sits in the ``loopback`` folder next to it. |",
+            "",
+            "The executables are not code-signed yet, so Windows SmartScreen may warn on first launch: choose **More info → Run anyway**.",
+            "",
+            "Built with Godot $env:GODOT_VERSION by the ``Build`` workflow.",
+            "",
+            "SHA-256",
+            '```'
+          ) + $sums + @('```')
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          $notes | Set-Content -Path $notesFile -Encoding utf8
+          gh release create $tag $files.FullName --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
+            --title "KRUXVOX $env:APP_VERSION" --notes-file $notesFile --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "gh release create falhou ($LASTEXITCODE)" }
+          "Release publicada: https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$tag" >> $env:GITHUB_STEP_SUMMARY
