@@ -139,7 +139,10 @@
   /* the sources frame: the audio panel on the lit ground */
   .src-shot { --ratio: 100%; }
   #sources .stats { margin-top: var(--s-6); }
-  .icon-row { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-5); }
+  /* the statement scene: while it is live its ground turns to the inverse with the scroll (js/claim.js sets --kx-cut
+     from 0 to 1 over the scene's last stretch) instead of in one frame; the dot and the words take the ink */
+  #claim.is-live { background: color-mix(in oklab, var(--p-inv-bg) calc(var(--kx-cut, 0) * 100%), var(--p-bg));
+    color: color-mix(in oklab, var(--p-inv-ink) calc(var(--kx-ink, 0) * 100%), var(--p-ink)); }
 
   /* download and questions */
   .card--plan .file { font: 500 14px/1.4 var(--font-mono); color: var(--muted); }
@@ -341,7 +344,6 @@
         <div class="span-5">
           <h2 id="sources-h">Three audio sources, one key each</h2>
           <p class="t-lead" style="margin-top: var(--s-5)">Drop a .wav, .ogg or .mp3 on the window. Press M to capture whatever Windows is playing, FL Studio included, or N for a microphone.</p>
-          <div class="icon-row"><img class="ic ic-28" src="assets/icons/spotify.svg" loading="lazy" alt="Spotify" width="28" height="28"><img class="ic ic-28 ic-land" src="assets/icons/youtube.svg" loading="lazy" alt="YouTube" width="28" height="20"></div>
           <dl class="stats">
             <div><dt class="t-small muted">bands from 40 Hz to 16 kHz</dt><dd class="t-stat" data-m-count>64</dd></div>
             <div><dt class="t-small muted">loopback capture buffer</dt><dd class="t-stat">20 ms</dd></div>
@@ -453,6 +455,7 @@
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/scenes/scenes.js"></script>
 <script type="module" src="js/hero.js"></script>
+<script type="module" src="js/claim.js"></script>
 <script type="module" src="js/loops.js"></script>
 <script type="module" src="js/smooth.js"></script>
 </body>
