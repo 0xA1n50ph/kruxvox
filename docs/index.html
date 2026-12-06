@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,7 +21,6 @@
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
@@ -39,79 +38,70 @@
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('sc-js');setTimeout(()=>document.documentElement.classList.add('sc-safe'),2500)</script>
+<link rel="stylesheet" href="assets/scenes/scenes.css">
+<link rel="stylesheet" href="assets/scenes/dot-becomes-the-full-stop/scene.css">
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
-<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
 <style>
   /* the logo: the app's own mark (five bars, the centre one in signal orange) */
   .kx-mark { display: inline-block; width: 22px; height: 22px; flex: none; }
   .nav__logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-weight: 500; letter-spacing: .18em; }
+  @media (max-width: 639px) { .nav__logo { letter-spacing: .12em; } }
 
-  /* hero collage: frames rendered by the app, plus three small panels in the app's own UI style */
-  .ly-collage { container-type: inline-size; }
-  .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 24px 48px -24px rgb(0 0 0 / .7); }
-  .ly-collage .pc-ui { background: #1d1e21; color: #f1f1ef; border: 1px solid rgb(255 255 255 / .1); padding: 3.2cqw 3.6cqw; display: grid; gap: 2cqw; font: 400 max(13px, 2.2cqw)/1.3 var(--font-text); }
-  .pc-ui .lbl { font: 500 max(13px, 1.7cqw)/1 var(--font-mono); letter-spacing: .14em; color: rgb(241 241 239 / .62); text-transform: none; }
-  .pc-ui .ln { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
-  .pc-ui kbd { display: inline-grid; place-items: center; min-width: 5.6cqw; height: 5.6cqw; padding: 0 1.2cqw; border: 1px solid rgb(255 255 255 / .22); border-bottom-width: 2px; border-radius: 3px; font: 500 max(13px, 2cqw)/1 var(--font-mono); color: #f1f1ef; margin-right: 2cqw; }
-  .pc-ui .ln span:first-child { display: inline-flex; align-items: center; }
-  .pc-ui em { font-style: normal; font-family: var(--font-mono); color: rgb(241 241 239 / .7); }
-  .pc-ui .is-on em, .pc-ui .on { color: #ff4a1f; }
-  .pc-ui .bar { display: grid; grid-template-columns: 9cqw 1fr 7cqw; align-items: center; gap: 2cqw; font-family: var(--font-mono); }
-  .pc-ui .bar i { display: block; height: 1cqw; min-height: 3px; background: rgb(255 255 255 / .14); position: relative; }
-  .pc-ui .bar i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: #f1f1ef; }
-  .pc-ui .bar.is-on i::after { background: #ff4a1f; }
-  /* a phone: the panels keep their labels and rows, without the values that would wrap */
-  @media (max-width: 639px) { .pc-ui em, .pc-ui .bar em { display: none; } .pc-ui .bar { grid-template-columns: 11cqw 1fr; } .pc-ui .ln:nth-of-type(n+3) { display: none; } }
-  .pc-ui .dot { width: 1.6cqw; height: 1.6cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #ff4a1f; display: inline-block; margin-right: 1.6cqw; }
-  /* one button size on the page: the hero's main button takes the nav's height (same-action) */
-  .hero--triptych .hero__cta .btn { height: var(--btn-h); font-size: 16px; padding-inline: var(--s-5); }
+  /* every video loop of the app's renders fills its box like a photograph */
+  video.frame__img, .panel > video, .wall video, .app-shot > video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .panel > video { position: absolute; inset: 0; }
 
-  /* the app section: one capture of the running app with its control panel open */
+  /* the hero: the headline's mark inline, and the frame holding the render loop edge to edge */
+  .hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 84%, var(--bg)); }
+  .hero--centred .hero__window { background: #000; }
+  .hero--centred .hero__window > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+
+  /* the app section: the running app with its control panel open */
   .app-shot { margin-top: var(--s-7); position: relative; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: #000; min-height: 0; }
   .app-shot > .app-shot__bar { position: absolute; inset: 0 0 auto 0; z-index: 1; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #111214; border-bottom: 1px solid rgb(255 255 255 / .08); font: 500 13px/1 var(--font-mono); letter-spacing: .12em; color: rgb(241 241 239 / .7); }
   .app-shot > .app-shot__bar .kx-mark { width: 14px; height: 14px; }
-  .app-shot > img { position: absolute; inset: 36px 0 0 0; width: 100%; height: calc(100% - 36px); object-fit: cover; object-position: 100% 0; }
+  .app-shot > video { position: absolute; inset: 36px 0 0 0; height: calc(100% - 36px); object-position: 100% 0; }
 
-  /* the layers bento: frames from the app fill the panels */
+  /* the layers bento: the loops fill the panels */
   #layers .panel { --p-h: 300px; }
-  #layers .panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* a phone: the five cards two-up with their titles, the last one across, so the layers stay two screens */
-  @media (max-width: 639px) {
-    #layers .panel { --p-h: 90px; }
-    #layers [data-moment="marquee-row"] { margin-top: var(--s-5); }
-    #layers .card > p { display: none; }
-    #layers > .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 12px; align-content: start; }
-    #layers .group, #layers .group > .grid { display: contents; }
-    #layers .section-head, #layers .card.span-8, #layers [data-moment] { grid-column: 1 / -1; }
-    #layers .card { grid-column: auto; }
-    #download .dl-shot { --ratio: 120%; height: auto; min-height: 0; }
-    #faq .faq-shot { --ratio: 150%; }
-  }
-  @media (min-width: 1024px) and (max-width: 1279px) { #layers .panel { --p-h: 200px; } }
-  #layers [data-moment="marquee-row"] { overflow: clip; }
-  #layers .mo-mq__track, #layers [data-moment="marquee-row"] { font: 500 var(--t-lead)/1.4 var(--font-mono); }
-  #layers [data-moment="marquee-row"] { margin-top: var(--s-7); min-width: 0; }
-  /* the marquee's track is one long line: keep the two-screen grid's column at the wrap's width */
   #layers > .wrap { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #layers .panel { --p-h: 220px; }
+    #layers .grid > .card.span-4 { grid-column: auto / span 4; }
+    #layers .grid > .card.span-8 { grid-column: auto / span 8; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #layers .group:first-child .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    #layers .group:first-child .grid > .span-8 { grid-column: 1 / span 8; }
+    #layers .group:first-child .grid > .span-4 { grid-column: 9 / span 4; }
+    #layers .group:last-child .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #layers .group:last-child .grid > .card { grid-column: auto; }
+    #layers .group:last-child .panel { --p-h: min(500px, 42svh); }
+  }
+  /* a phone: the five layers one under another, titles over their loops, so the section fills its two screens */
+  @media (max-width: 639px) {
+    #layers .panel, #layers .card.span-8 .panel { --p-h: 160px; }
+    #layers .card > p { display: none; }
+  }
 
-  /* the scenes band: a 2x2 wall of frames beside the key list */
-  .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; align-content: start; }
-  .wall > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  /* the scenes band: the nine built-in scenes as a 3 x 3 wall beside the key list */
+  .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-content: start; position: relative; }
+  .wall > video { aspect-ratio: 16 / 9; height: auto; }
   .keys kbd { display: inline-grid; place-items: center start; width: 44px; min-width: 44px; height: 28px; padding: 0 8px; margin-right: var(--s-3); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 3px; font: 500 13px/1 var(--font-mono); }
   .keys .rows__name { display: inline-flex; align-items: center; }
 
-  /* the sources split: the toggles fragment on the lit ground */
+  /* the sources frame: the audio panel on the lit ground */
+  .src-shot { --ratio: 100%; }
   #sources .stats { margin-top: var(--s-6); }
-  .icon-row { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
+  .icon-row { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-5); }
 
-  /* download: install commands in the app's mono face */
-  .cmd { display: block; margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); font: 400 14px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  /* download and questions */
   .card--plan .file { font: 500 14px/1.4 var(--font-mono); color: var(--muted); }
   .card--plan > .ic { width: 40px; height: 40px; justify-self: start; }
   .card--plan ul { display: grid; gap: var(--s-2); padding: 0; margin: 0; list-style: none; }
@@ -119,26 +109,10 @@
   .dl-shot { --ratio: auto; height: 100%; min-height: 240px; }
   .faq-shot { --ratio: 56.25%; margin-top: var(--s-5); }
   .footer__legal { flex-wrap: wrap; row-gap: var(--s-2); }
-  .close__word { line-height: 1; }
-  @media (max-width: 639px) { .nav__logo { letter-spacing: .12em; } }
-  /* 1024-1279: the bento's second row stays three across (the kit sends an odd last card across the row) */
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    #layers .grid > .card.span-4 { grid-column: auto / span 4; }
-    #layers .grid > .card.span-8 { grid-column: auto / span 8; }
-  }
-  /* the tablet, held upright (640-1023): cards two-up and lower panels, so the layers stay two screens; the
-     scenes wall four across; the sources frame shorter; download and questions take two screens */
+
   @media (min-width: 640px) and (max-width: 1023px) {
-    #layers .panel { --p-h: 300px; }
-    #layers .group:first-child .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    #layers .group:first-child .grid > .span-8 { grid-column: 1 / span 8; }
-    #layers .group:first-child .grid > .span-4 { grid-column: 9 / span 4; }
-    #layers .group:last-child .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #layers .group:last-child .grid > .card { grid-column: auto; }
-    #layers .group:last-child .panel { --p-h: min(500px, 42svh); }
     .faq-shot { --ratio: 100%; }
-    .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    #sources .frame--split { --ratio: 46%; }
+    .src-shot { --ratio: 56.25%; }
     #download .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #download .grid > * { grid-column: auto; }
     #download .grid > .dl-shot { grid-column: 1 / -1; min-height: 0; height: auto; --ratio: 42%; }
@@ -146,47 +120,53 @@
     #faq .grid > .span-5 { grid-column: 1 / span 5; }
     #faq .grid > .faq { grid-column: 6 / span 7; }
   }
-  .close__word { font-size: clamp(56px, 19.4vw, 280px); }
+  @media (max-width: 639px) {
+    .closing__cta .btn--xl.btn--wide { padding-inline: var(--s-5); min-width: 0; }
+    #download .dl-shot { --ratio: 120%; height: auto; min-height: 0; }
+    #faq .faq-shot { --ratio: 150%; }
+  }
 </style>
 </head>
 <body>
 <!-- type: software (site-kind software): KRUXVOX, an audio-reactive 3D music visualizer for Windows
-     deal: hero triptych, nav nav-cards, close close-word, footer footer-statement, rhythm dark-band, buttons pill,
-           mark: the client's own logo (the app's five-bar mark), palette: the client's own (graphite #18191b, signal
-           orange #ff4a1f, from the app's UI theme), pairing geist (the app's own UI fonts), radius sharp,
-           lit ground sage, grounds: none (the dealt bg-band on #app and bg-halo on #download centre and inset their sections, which breaks the one-screen frame: dropped); effect grain-gradient in the one
-           [data-visual] frame (#sources)
-     moments: marquee-row (#layers, last row: the layer and camera names), counter-rolls (#sources, the analysis figures) -->
+     deal: hero centred (the frame holds a render loop of the app), nav nav-mega, close close-type, footer footer-statement,
+           rhythm dark-band, buttons arrow, mark: the client's own logo (the app's five-bar mark), palette: the client's
+           own (graphite #18191b, signal orange #ff4a1f, from the app's UI theme), pairing geist (the app's own UI
+           fonts), radius sharp, lit ground sand
+     big scene: dot-becomes-the-full-stop (#claim, the page's one effect)
+     moments: iris-opens (#scenes, the light band opens out of the dark page), liquid-type (the closing headline)
+     pictures: every visual is a video loop rendered by KRUXVOX itself (Godot, movie mode) -->
 
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><svg class="kx-mark" viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="31" width="12" height="38" fill="#f1f1ef"/><rect x="22" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="44" y="0" width="12" height="100" fill="#ff4a1f"/><rect x="66" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="88" y="31" width="12" height="38" fill="#f1f1ef"/></svg>KRUXVOX</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#layers">Layers</a></div>
       <div class="nav__item">
-        <a class="nav__link" href="#scenes">Scenes <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav__link" href="#layers">Visuals <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
-            <a class="menu-card span-4" href="#scenes">
-              <div class="panel"><img class="frame__img" src="img/seed11-480.webp" width="480" height="270" alt="A kaleidoscope of green and red shapes from random seed 11" loading="lazy"></div>
+            <div class="menu-col span-3">
+              <p class="t-label">Visuals</p>
+              <a href="#layers">3D layers<span>Eight, any number at once</span></a>
+              <a href="#scenes">Built-in scenes<span>Nine scenes on the number keys</span></a>
+              <a href="#app">Control panel<span>Every parameter, saved as scenes</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Audio</p>
+              <a href="#sources">Audio sources<span>Files, loopback or a microphone</span></a>
+              <a href="#faq">Sound response<span>Layers wait for the music</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#scenes">
+              <div class="panel"><img class="frame__img" src="v/k42.webp" width="640" height="360" alt="A random KRUXVOX scene built from seed 42" loading="lazy"></div>
               <span class="t-card">Random scenes</span>
               <span class="t-small muted">Press R for a new scene from a seed</span>
-            </a>
-            <a class="menu-card span-4" href="#scenes">
-              <div class="panel"><img class="frame__img" src="img/seed777-480.webp" width="480" height="270" alt="A wall of magenta and green cubes bending toward the camera" loading="lazy"></div>
-              <span class="t-card">Mutate</span>
-              <span class="t-small muted">Press T to vary the scene on screen</span>
-            </a>
-            <a class="menu-card span-4" href="#faq">
-              <div class="panel"><img class="frame__img" src="img/seed23-480.webp" width="480" height="270" alt="Thin green lines forming a star on a black ground" loading="lazy"></div>
-              <span class="t-card">Sound response</span>
-              <span class="t-small muted">Press V and layers wait for the music</span>
             </a>
           </div>
         </div>
       </div>
       <div class="nav__item"><a class="nav__link" href="#sources">Sources</a></div>
+      <div class="nav__item"><a class="nav__link" href="#download">Download</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
@@ -200,61 +180,18 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="span-3">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="https://github.com/0xA1n50ph/kruxvox"><span>Built with Godot 4</span><span class="muted">Read the source</span></a>
         <h1 id="hero-h">3D music visualizer for Windows</h1>
         <p class="hero__lead">Play a track or capture what your PC is playing. Eight procedural 3D layers move with 64 frequency bands in real time.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#layers">See the 3D layers</a></div>
       </div>
-      <div class="ly-collage span-6 start-4" role="img" aria-label="Frames rendered live by KRUXVOX from random seeds, beside its key, meter and audio source panels">
-        <div class="ly-collage__set is-on">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 72%; height: 36%"><img src="img/seed3-480.webp" srcset="img/seed3-480.webp 480w, img/seed3-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" fetchpriority="high" data-source="client" data-subject="KRUXVOX render, seed 3"></div>
-          <div class="ly-piece pc-ui" style="left: 4%; top: 45%; width: 44%">
-            <span class="lbl">GENERATOR</span>
-            <div class="ln is-on"><span><kbd>R</kbd>Random</span><em>seed 3</em></div>
-            <div class="ln"><span><kbd>T</kbd>Mutate</span><em>0.12</em></div>
-            <div class="ln"><span><kbd>Z</kbd>Undo</span><em>60 steps</em></div>
-          </div>
-          <div class="ly-piece" style="left: 26%; top: 62%; width: 70%; height: 34%"><img src="img/seed1234-480.webp" srcset="img/seed1234-480.webp 480w, img/seed1234-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" data-source="client" data-subject="KRUXVOX render, seed 1234"></div>
-        </div>
-        <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 24%; top: 4%; width: 72%; height: 36%"><img src="img/seed58-480.webp" srcset="img/seed58-480.webp 480w, img/seed58-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" data-source="client" data-subject="KRUXVOX render, seed 58"></div>
-          <div class="ly-piece pc-ui" style="left: 4%; top: 45%; width: 50%">
-            <span class="lbl">ANALYSIS</span>
-            <div class="bar is-on"><span>Bass</span><i style="--v: 82%"></i><em>0.82</em></div>
-            <div class="bar"><span>Mid</span><i style="--v: 41%"></i><em>0.41</em></div>
-            <div class="bar"><span>High</span><i style="--v: 27%"></i><em>0.27</em></div>
-          </div>
-          <div class="ly-piece" style="left: 36%; top: 66%; width: 60%; height: 30%"><img src="img/seed42-480.webp" srcset="img/seed42-480.webp 480w, img/seed42-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" data-source="client" data-subject="KRUXVOX render, seed 42"></div>
-        </div>
-        <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 66%; height: 33%"><img src="img/seed64-480.webp" srcset="img/seed64-480.webp 480w, img/seed64-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" data-source="client" data-subject="KRUXVOX render, seed 64"></div>
-          <div class="ly-piece pc-ui" style="left: 50%; top: 42%; width: 46%">
-            <span class="lbl">SOURCE</span>
-            <div class="ln"><span><i class="dot" aria-hidden="true"></i>Windows loopback</span></div>
-            <div class="ln"><span>48 kHz, stereo</span><em>M</em></div>
-          </div>
-          <div class="ly-piece" style="left: 4%; top: 62%; width: 70%; height: 34%"><img src="img/seed333-480.webp" srcset="img/seed333-480.webp 480w, img/seed333-800.webp 800w" sizes="(max-width: 1023px) 240px, 460px" width="480" height="270" alt="" data-source="client" data-subject="KRUXVOX render, seed 333"></div>
-        </div>
+      <div class="hero__window">
+        <video data-loop data-src="v/hero.mp4" data-src-sm="v/hero-sm.mp4" poster="v/hero.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="KRUXVOX playing a random scene: layers of 3D shapes pulsing and turning with a track"></video>
       </div>
-      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
     </div></div>
-  </section>
-
-  <section class="section" id="app" aria-labelledby="app-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 class="span-5" id="app-h">The control panel for every 3D layer and camera</h2>
-        <div class="span-6 start-7 stack-4">
-          <p class="t-lead">Press Tab to open it. Lock the parts you like, press RANDOM for the rest, and save the result as a scene you can load again.</p>
-          <a class="link" href="#scenes">See the keyboard controls</a>
-        </div>
-      </div>
-      <figure class="app-shot fill" data-visual>
-        <div class="app-shot__bar" aria-hidden="true"><svg class="kx-mark" viewBox="0 0 100 100"><rect x="0" y="31" width="12" height="38" fill="#f1f1ef"/><rect x="22" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="44" y="0" width="12" height="100" fill="#ff4a1f"/><rect x="66" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="88" y="31" width="12" height="38" fill="#f1f1ef"/></svg>KRUXVOX</div>
-        <img src="img/panel.webp" srcset="img/panel-800.webp 800w, img/panel.webp 1600w" sizes="(max-width: 639px) 100vw, 1280px" alt="KRUXVOX running the DNA scene, a grid of cubes under rings of chain links, with the control panel open on the generator and sound response settings" loading="lazy" width="1600" height="900" data-source="client" data-subject="KRUXVOX window with the control panel">
-      </figure>
-    </div>
   </section>
 
   <section class="section g2" id="layers" aria-labelledby="layers-h">
@@ -267,12 +204,12 @@
           <article class="card card--row span-8 m-nolift">
             <h3>Carves terrain from the spectrogram</h3>
             <p>Recent sound scrolls toward the camera as a landscape of 64 bands, loud frequencies as ridges.</p>
-            <div class="panel panel--flush"><img src="img/s5.webp" width="1600" height="900" srcset="img/s5-800.webp 800w, img/s5.webp 1600w" sizes="(max-width: 1023px) 100vw, 840px" alt="A wireframe landscape in gold, cyan and magenta rising toward the horizon" loading="lazy" data-source="client" data-subject="Spectrogram terrain layer"></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l5.mp4" poster="v/l5.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A wireframe landscape rising and falling with the spectrum of the track"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Breathes with the bass</h3>
             <p>A noise-shaped orb swells on the low end, ringed by bars for every band.</p>
-            <div class="panel panel--flush"><img src="img/s1-800.webp" srcset="img/s1-480.webp 480w, img/s1-800.webp 800w" sizes="(max-width: 639px) 342px, 820px" width="800" height="450" alt="A pink orb inside glowing rings, surrounded by a ring of bars" loading="lazy" data-source="client" data-subject="Orb layer"></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l1.mp4" poster="v/l1.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A pink orb swelling inside glowing rings and a ring of bars"></video></div>
           </article>
         </div>
       </div>
@@ -281,27 +218,47 @@
           <article class="card card--row span-4 m-nolift">
             <h3>Pulses a tunnel on the kick</h3>
             <p>Hexagon rings stream past the Fly camera over Hydra-style oscillator walls.</p>
-            <div class="panel panel--flush"><img src="img/s2-800.webp" srcset="img/s2-480.webp 480w, img/s2-800.webp 800w" sizes="(max-width: 639px) 342px, 820px" width="800" height="450" alt="A tunnel of white hexagon outlines over swirling cyan and ochre walls" loading="lazy" data-source="client" data-subject="Oscillator tunnel layer"></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l2.mp4" poster="v/l2.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="A tunnel of hexagon outlines rushing toward the camera"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Spins rings of shapes</h3>
             <p>Outlined polygons stack, turn and scale with the mids around a still centre.</p>
-            <div class="panel panel--flush"><img src="img/s4-800.webp" srcset="img/s4-480.webp 480w, img/s4-800.webp 800w" sizes="(max-width: 639px) 342px, 820px" width="800" height="450" alt="Concentric outlined polygons in white, cyan and gold around a small gold disc" loading="lazy" data-source="client" data-subject="Shapes layer"></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l4.mp4" poster="v/l4.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="Concentric outlined polygons turning and scaling"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Raymarches a corridor</h3>
             <p>Distance-field structures fill in as the music gets denser and busier.</p>
-            <div class="panel panel--flush"><img src="img/s6-800.webp" srcset="img/s6-480.webp 480w, img/s6-800.webp 800w" sizes="(max-width: 639px) 342px, 820px" width="800" height="450" alt="Crystal shards flying toward the camera through a dark corridor" loading="lazy" data-source="client" data-subject="Raymarch layer"></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l6.mp4" poster="v/l6.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="Crystal structures flying toward the camera through a dark corridor"></video></div>
           </article>
-        </div>
-        <div data-moment="marquee-row" data-moment-opts='{"speed": 32}'>
-          <ul class="mo-mq__track"><li>Orb</li><li>Oscillator tunnel</li><li>Cube grid</li><li>Shapes</li><li>Spectrogram terrain</li><li>Raymarch</li><li>Instances A</li><li>Instances B</li><li>Orbit camera</li><li>Front camera</li><li>Fly camera</li><li>Aerial camera</li><li>Drift camera</li></ul>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section ground-inverse" id="scenes" aria-labelledby="scenes-h">
+  <section class="sc" id="claim" data-big-scene="dot-becomes-the-full-stop" data-big-scene-opts='{"cut":true}' style="--h: 1" aria-labelledby="dfs-h">
+    <div class="sc__stage">
+      <h2 class="dfs__line" id="dfs-h">Your track, built in 3D.</h2>
+      <p class="dfs__sub">Kicks pulse the tunnel, mids turn the shapes and highs light the edges while the music plays.</p>
+    </div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="app-h">The control panel for every 3D layer and camera</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">Press Tab to open it. Lock the parts you like, press RANDOM for the rest, and save the result as a scene you can load again.</p>
+          <a class="link" href="#scenes">See the keyboard controls</a>
+        </div>
+      </div>
+      <figure class="app-shot fill">
+        <div class="app-shot__bar" aria-hidden="true"><svg class="kx-mark" viewBox="0 0 100 100"><rect x="0" y="31" width="12" height="38" fill="#f1f1ef"/><rect x="22" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="44" y="0" width="12" height="100" fill="#ff4a1f"/><rect x="66" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="88" y="31" width="12" height="38" fill="#f1f1ef"/></svg>KRUXVOX</div>
+        <video data-loop data-src="v/panel.mp4" data-src-sm="v/panel-sm.mp4" poster="v/panel.webp" muted playsinline loop preload="none" width="1600" height="900" aria-label="KRUXVOX running the DNA scene with the control panel open on the generator and sound response settings"></video>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="scenes" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="scenes-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="scenes-h">Built-in scenes on keys 1 to 9. <span class="muted">RANDOM builds the next one from a seed.</span></h2>
@@ -317,11 +274,16 @@
             <li><span class="rows__name"><kbd>Tab</kbd>Control panel</span><span class="rows__value">save and load</span></li>
           </ul>
         </div>
-        <div class="wall span-6 start-7">
-          <img src="img/s3-800.webp" width="800" height="450" loading="lazy" srcset="img/s3-480.webp 480w, img/s3-800.webp 800w" sizes="(max-width: 639px) 50vw, 320px" alt="The Grid scene: a cyan, magenta and gold floor of cubes folded into a diamond" data-source="client" data-subject="Grid scene">
-          <img src="img/s7-800.webp" width="800" height="450" loading="lazy" srcset="img/s7-480.webp 480w, img/s7-800.webp 800w" sizes="(max-width: 639px) 50vw, 320px" alt="The Galaxy scene: a spiral of small cubes around a bright core" data-source="client" data-subject="Galaxy scene">
-          <img src="img/s8-800.webp" width="800" height="450" loading="lazy" srcset="img/s8-480.webp 480w, img/s8-800.webp 800w" sizes="(max-width: 639px) 50vw, 320px" alt="The Cathedral scene: stacked neon outlines over a dark floor" data-source="client" data-subject="Cathedral scene">
-          <img src="img/s9-800.webp" width="800" height="450" loading="lazy" srcset="img/s9-480.webp 480w, img/s9-800.webp 800w" sizes="(max-width: 639px) 50vw, 320px" alt="The DNA scene: rings of chain links rising over a floor of cubes" data-source="client" data-subject="DNA scene">
+        <div class="wall span-6 start-7" data-loop-box>
+          <video data-loop data-src="v/w1.mp4" poster="v/w1.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 1, Orb"></video>
+          <video data-loop data-src="v/w2.mp4" poster="v/w2.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 2, Tunnel"></video>
+          <video data-loop data-src="v/w3.mp4" poster="v/w3.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 3, Grid"></video>
+          <video data-loop data-src="v/w4.mp4" poster="v/w4.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 4, Shapes"></video>
+          <video data-loop data-src="v/w5.mp4" poster="v/w5.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 5, Terrain"></video>
+          <video data-loop data-src="v/w6.mp4" poster="v/w6.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 6, Raymarch"></video>
+          <video data-loop data-src="v/w7.mp4" poster="v/w7.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 7, Galaxy"></video>
+          <video data-loop data-src="v/w8.mp4" poster="v/w8.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 8, Cathedral"></video>
+          <video data-loop data-src="v/w9.mp4" poster="v/w9.webp" muted playsinline loop preload="none" width="480" height="270" aria-label="Scene 9, DNA"></video>
         </div>
       </div>
     </div>
@@ -334,42 +296,15 @@
           <h2 id="sources-h">Three audio sources, one key each</h2>
           <p class="t-lead" style="margin-top: var(--s-5)">Drop a .wav, .ogg or .mp3 on the window. Press M to capture whatever Windows is playing, FL Studio included, or N for a microphone.</p>
           <div class="icon-row"><img class="ic ic-28" src="assets/icons/spotify.svg" loading="lazy" alt="Spotify" width="28" height="28"><img class="ic ic-28 ic-land" src="assets/icons/youtube.svg" loading="lazy" alt="YouTube" width="28" height="20"></div>
-          <dl class="stats" data-moment="counter-rolls">
-            <div><dt class="t-small muted">bands from 40 Hz to 16 kHz</dt><dd class="t-stat">64</dd></div>
+          <dl class="stats">
+            <div><dt class="t-small muted">bands from 40 Hz to 16 kHz</dt><dd class="t-stat" data-m-count>64</dd></div>
             <div><dt class="t-small muted">loopback capture buffer</dt><dd class="t-stat">20 ms</dd></div>
             <div><dt class="t-small muted">built-in scenes</dt><dd class="t-stat">9</dd></div>
           </dl>
         </div>
-        <div class="frame frame--split span-6 start-7" data-visual data-fx="grain-gradient" data-fx-seed="17">
-          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 380px; --ax: max(24px, 50% - 190px); --ay: 56px; --ay-sm: 24px" data-ui-loop>
-            <div class="ui ui-panel ui-toggles" data-ui="toggles">
-              <div class="ui-head">
-                <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 9V7M5 11V5M8 13V3M11 11V5M14 9V7"/></svg>
-                <div class="ui-title">Audio</div>
-                <span class="ui-spacer"></span>
-                <div class="ui-meta" data-tg-count>2 of 4 on</div>
-              </div>
-              <ul class="ui-toggles__list">
-                <li class="ui-tg">
-                  <span class="ui-tg__text"><span class="ui-tg__label">Windows loopback</span><span class="ui-tg__sub">Whatever your PC plays, key M</span></span>
-                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Windows loopback"><i></i></button>
-                </li>
-                <li class="ui-tg">
-                  <span class="ui-tg__text"><span class="ui-tg__label">Microphone</span><span class="ui-tg__sub">Default input device, key N</span></span>
-                  <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Microphone"><i></i></button>
-                </li>
-                <li class="ui-tg">
-                  <span class="ui-tg__text"><span class="ui-tg__label">Sound response</span><span class="ui-tg__sub">Layers wait for the music, key V</span></span>
-                  <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Sound response"><i></i></button>
-                </li>
-                <li class="ui-tg">
-                  <span class="ui-tg__text"><span class="ui-tg__label">Post-processing</span><span class="ui-tg__sub">Feedback, kaleidoscope, mirror, key P</span></span>
-                  <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Post-processing"><i></i></button>
-                </li>
-              </ul>
-            </div>
-          </div></div>
-        </div>
+        <figure class="frame frame--photo src-shot span-6 start-7">
+          <video class="frame__img" data-loop data-src="v/k58.mp4" poster="v/k58.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="A random KRUXVOX scene from seed 58: blue and gold forms pulsing with the bass"></video>
+        </figure>
       </div>
     </div>
   </section>
@@ -407,7 +342,7 @@
           <a class="btn btn--secondary" href="https://github.com/0xA1n50ph/kruxvox/releases/latest">Get the portable build</a>
         </article>
         <figure class="frame frame--photo dl-shot span-4">
-          <img class="frame__img" src="img/seed404-800.webp" width="800" height="450" alt="Magenta and pink petals folding into a kaleidoscope, rendered by KRUXVOX from seed 404" loading="lazy" data-source="client" data-subject="KRUXVOX render, seed 404">
+          <video class="frame__img" data-loop data-src="v/k1234.mp4" poster="v/k1234.webp" muted playsinline loop preload="none" width="640" height="360" aria-label="A random KRUXVOX scene from seed 1234"></video>
         </figure>
       </div>
     </div>
@@ -421,7 +356,7 @@
           <p>Something missing or broken? The project lives on GitHub.</p>
           <a class="link" href="https://github.com/0xA1n50ph/kruxvox/issues">Report a problem on GitHub</a>
           <figure class="frame frame--photo faq-shot">
-            <img class="frame__img" src="img/seed103.webp" width="1600" height="900" alt="Red, olive and pink shards in a kaleidoscope, rendered by KRUXVOX from seed 103" loading="lazy" data-source="client" data-subject="KRUXVOX render, seed 103">
+            <video class="frame__img" data-loop data-src="v/k777.mp4" poster="v/k777.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A random KRUXVOX scene from seed 777"></video>
           </figure>
         </div>
         <div class="faq span-6 start-7">
@@ -438,12 +373,12 @@
 
 <footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Put your next track on screen</h2><p class="t-lead">Windows, 64-bit. English and Portuguese.</p></div>
-        <a class="btn btn--primary" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    <div class="closing__cta close--type">
+      <div class="section-head" data-moment="liquid-type">
+        <h2 id="close-h">Put your next track on screen</h2>
+        <p>Windows, 64-bit. English and Portuguese.</p>
       </div>
-      <p class="close__word" aria-hidden="true">KRUXVOX</p>
+      <a class="btn btn--primary btn--xl btn--wide" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -470,5 +405,8 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/scenes/scenes.js"></script>
+<script type="module" src="js/loops.js"></script>
+<script type="module" src="js/smooth.js"></script>
 </body>
 </html>
