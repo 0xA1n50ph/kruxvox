@@ -19,6 +19,7 @@ const AppSettings := preload("res://scripts/app_settings.gd")
 const I18n := preload("res://scripts/i18n.gd")
 const SettingsMenu := preload("res://scripts/ui/settings_menu.gd")
 const Intro := preload("res://scripts/ui/intro.gd")
+const Hud := preload("res://scripts/ui/hud.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
 
@@ -71,7 +72,7 @@ var panel: ControlPanel
 var settings_menu: SettingsMenu
 ## Splash + menu inicial; null depois de fechado (ou em --write-movie).
 var intro: Intro
-var hud: Label
+var hud: Hud
 var hud_layer: CanvasLayer
 var file_dialog: FileDialog
 
@@ -149,7 +150,7 @@ func _ready() -> void:
 		elif arg == "--response":
 			state.response.enabled = true
 			panel.refresh()
-	if Engine.get_write_movie_path() == "" and not args.has("--no-intro"):
+	if (Engine.get_write_movie_path() == "" and not args.has("--no-intro")) or args.has("--intro"):
 		_show_intro()
 	if args.has("--loopback"):
 		analyzer.start_loopback()
@@ -242,16 +243,9 @@ func _build_ui() -> void:
 	hud_layer = CanvasLayer.new()
 	hud_layer.layer = 1
 	add_child(hud_layer)
-	hud = Label.new()
-	hud.position = Vector2(16, 12)
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var settings := LabelSettings.new()
-	settings.font_size = 14
-	settings.font_color = Color(1, 1, 1, 0.85)
-	settings.outline_size = 4
-	settings.outline_color = Color(0, 0, 0, 0.8)
-	hud.label_settings = settings
+	hud = Hud.new()
 	hud_layer.add_child(hud)
+	hud.setup()
 
 	panel = ControlPanel.new()
 	hud_layer.add_child(panel)
@@ -415,25 +409,21 @@ func _update_hud() -> void:
 	for id in layer_order:
 		if visuals[id].cfg.enabled:
 			active.append(tr(visuals[id].title))
-	var lines := PackedStringArray([
-		source,
-		tr("Cena: %s   |   Camadas: %s   |   Câmera: %s") % [
-			scene_label(), ", ".join(active) if not active.is_empty() else tr("nenhuma"),
-			tr(CameraRig.MODES[int(state.camera.mode)]),
-		],
-		"Bass %.2f   Mid %.2f   High %.2f   |   %d FPS" % [analyzer.bass, analyzer.mid, analyzer.high, Engine.get_frames_per_second()],
-	])
+	var meta := tr("CENA %s   ·   CAMADAS %s   ·   CÂMERA %s") % [
+		scene_label(), ", ".join(active) if not active.is_empty() else tr("nenhuma"),
+		tr(CameraRig.MODES[int(state.camera.mode)]),
+	]
+	var response := -1.0
+	var response_text := ""
 	if state.response.enabled:
-		var bar := "|".repeat(int(presence * 30.0)) + ".".repeat(30 - int(presence * 30.0))
-		lines.append(tr("Resposta ao som [%s] %.2f   (complexidade %.2f)%s") % [
-			bar, presence, analyzer.complexity_raw,
-			tr("   — silêncio: nada a mostrar") if presence_target <= 0.0 else ""])
-	if analyzer.last_error != "":
-		lines.append(tr("ERRO: %s") % analyzer.last_error)
-	if not panel.visible:
-		lines.append("")
-		lines.append(tr("[Esc] configurações   [Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder"))
-	hud.text = "\n".join(lines)
+		response = presence
+		response_text = tr("%.2f  ·  complexidade %.2f") % [presence, analyzer.complexity_raw]
+		if presence_target <= 0.0:
+			response_text += "  ·  " + tr("silêncio: nada a mostrar")
+	hud.set_info(source, meta, Vector3(analyzer.bass, analyzer.mid, analyzer.high),
+		Engine.get_frames_per_second(), response, response_text,
+		tr("ERRO: %s") % analyzer.last_error if analyzer.last_error != "" else "",
+		not panel.visible)
 
 
 ## Nome da cena atual no idioma da interface. `scene_name` guarda a chave em português

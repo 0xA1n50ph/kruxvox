@@ -7,10 +7,10 @@ extends Control
 const P := preload("res://scripts/params.gd")
 const S := preload("res://scripts/scene_schema.gd")
 const AppSettings := preload("res://scripts/app_settings.gd")
+const Style := preload("res://scripts/ui/style.gd")
 
-const PANEL_SIZE := Vector2(700, 620)
+const PANEL_SIZE := Vector2(720, 620)
 const LABEL_W := 250.0
-const ACCENT := Color(0.62, 0.36, 1.0)
 
 var main: Node
 var _bindings: Array[Dictionary] = []
@@ -27,12 +27,10 @@ func setup(m: Node) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
-	var th := Theme.new()
-	th.default_font_size = 15
-	theme = th
+	theme = Style.theme(14)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(Style.BG.darkened(0.6), 0.72)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -44,33 +42,43 @@ func setup(m: Node) -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = PANEL_SIZE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.03, 0.065, 0.97)
-	style.border_color = Color(ACCENT, 0.7)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(22)
-	style.shadow_color = Color(ACCENT, 0.18)
-	style.shadow_size = 24
+	var style := Style.box(Style.BG, Style.ink(0.1), 1, Style.RADIUS + 2, 32, 28)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 18)
 	panel.add_child(root)
 
+	# Cabeçalho: marca + wordmark pequenos em cima, título grande, tecla Esc à direita.
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
 	root.add_child(header)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 6)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(titles)
+	var brand := HBoxContainer.new()
+	brand.add_theme_constant_override("separation", 8)
+	titles.add_child(brand)
+	brand.add_child(Style.Mark.new(12.0))
+	brand.add_child(Style.wordmark(10, 0.55))
 	var title := Label.new()
-	title.text = "CONFIGURAÇÕES"
-	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color(0.86, 0.7, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
+	title.text = "Configurações"
+	title.add_theme_font_override("font", Style.font(500, false, -1))
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Style.INK)
+	titles.add_child(title)
+	var esc := HBoxContainer.new()
+	esc.add_theme_constant_override("separation", 8)
+	esc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	header.add_child(esc)
 	var hint := Label.new()
-	hint.text = "Esc para voltar"
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
-	header.add_child(hint)
+	hint.text = "voltar"
+	hint.add_theme_color_override("font_color", Style.ink(0.4))
+	hint.add_theme_font_size_override("font_size", 12)
+	esc.add_child(Style.keycap("Esc"))
+	esc.add_child(hint)
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -85,17 +93,20 @@ func setup(m: Node) -> void:
 	var sound := _add_tab("Áudio", PackedStringArray(["sound", "analysis"]))
 	_build_audio(sound)
 
+	root.add_child(HSeparator.new())
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 10)
+	footer.add_theme_constant_override("separation", 8)
 	root.add_child(footer)
-	_button(footer, "Restaurar padrões da aba", _restore_tab_defaults)
+	var restore := _button(footer, "Restaurar padrões da aba", _restore_tab_defaults)
+	restore.theme_type_variation = "GhostButton"
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
 	var quit := _button(footer, "Sair do KRUXVOX", func() -> void: _quit_dialog.popup_centered())
-	quit.add_theme_color_override("font_color", Color(1.0, 0.45, 0.55))
-	quit.add_theme_color_override("font_hover_color", Color(1.0, 0.6, 0.68))
+	quit.theme_type_variation = "DangerButton"
 	_back = _button(footer, "Voltar", close)
+	_back.theme_type_variation = "PrimaryButton"
+	_back.custom_minimum_size.x = 120
 
 	_quit_dialog = ConfirmationDialog.new()
 	_quit_dialog.title = "Sair"
@@ -134,11 +145,13 @@ func _add_tab(title: String, sections: PackedStringArray) -> VBoxContainer:
 	_tab_sections.append(sections)
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+	margin.add_theme_constant_override("margin_left", 2)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 8)
 	scroll.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 12)
 	margin.add_child(box)
 	return box
 
@@ -159,16 +172,17 @@ func _build_audio(parent: VBoxContainer) -> void:
 
 
 func _subtitle(parent: Container, text: String) -> void:
-	var l := Label.new()
-	l.text = text   # já em maiúsculas: a chave de tradução é o texto exato
-	l.add_theme_font_size_override("font_size", 13)
-	l.add_theme_color_override("font_color", Color(ACCENT, 0.95))
-	parent.add_child(l)
+	if parent.get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 10
+		parent.add_child(gap)
+	parent.add_child(Style.eyebrow(text, 0.45))   # já em maiúsculas: a chave é o texto exato
 
 
 func _row(parent: Container, section: String, values: Dictionary, p: Dictionary) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 14)
+	row.custom_minimum_size.y = 30
 	parent.add_child(row)
 	var binding := {"section": section, "values": values, "p": p}
 	var changed := func(v: Variant) -> void:
@@ -185,8 +199,11 @@ func _row(parent: Container, section: String, values: Dictionary, p: Dictionary)
 			s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(s)
 			var val := Label.new()
-			val.custom_minimum_size.x = 64
+			val.custom_minimum_size.x = 56
 			val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			val.add_theme_font_override("font", Style.font(400, true))
+			val.add_theme_font_size_override("font_size", 12)
+			val.add_theme_color_override("font_color", Style.ink(0.55))
 			row.add_child(val)
 			s.value_changed.connect(func(v: float) -> void:
 				val.text = _fmt(p, v)
@@ -258,6 +275,7 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 func _label(parent: Control, text: String) -> void:
 	var l := Label.new()
 	l.text = text
+	l.add_theme_color_override("font_color", Style.ink(0.72))
 	l.custom_minimum_size.x = LABEL_W
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(l)

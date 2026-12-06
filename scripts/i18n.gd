@@ -46,18 +46,16 @@ const PAIRS := [
 		+ "orbs that breathe with the bass, tunnels that pulse with the kick, terrain "
 		+ "carved by the spectrum and raymarched structures that emerge as the "
 		+ "music gets denser."],
-	["Arraste um .wav/.ogg/.mp3 para a janela ou pressione M para usar o que "
-		+ "está tocando no PC.  R gera uma cena aleatória, Tab abre o painel de controle "
-		+ "e Esc, as configurações.",
-		"Drop a .wav/.ogg/.mp3 onto the window or press M to use whatever is "
-		+ "playing on the PC.  R creates a random scene, Tab opens the control panel "
-		+ "and Esc, the settings."],
-	["COMEÇAR", "START"],
+	["Usar o som que está tocando no PC", "Use whatever is playing on the PC"],
+	["Abrir um arquivo de áudio, ou arraste para a janela", "Open an audio file, or drop one onto the window"],
+	["Gerar uma cena aleatória", "Generate a random scene"],
+	["Painel de controle", "Control panel"],
+	["Começar", "Start"],
 	["ou clique em qualquer lugar fora do painel", "or click anywhere outside the panel"],
 
 	# --- Configurações (ui/settings_menu.gd, app_settings.gd) ---
-	["CONFIGURAÇÕES", "SETTINGS"],
-	["Esc para voltar", "Esc to go back"],
+	["Configurações", "Settings"],
+	["voltar", "back"],
 	["Geral", "General"],
 	["Vídeo", "Video"],
 	["Gráficos", "Graphics"],
@@ -113,13 +111,13 @@ const PAIRS := [
 	["  [pausado]", "  [paused]"],
 	["Nenhum áudio — pressione M para usar o que está tocando no PC, ou arraste um .wav/.ogg/.mp3",
 		"No audio — press M to use whatever is playing on the PC, or drop a .wav/.ogg/.mp3"],
-	["Cena: %s   |   Camadas: %s   |   Câmera: %s", "Scene: %s   |   Layers: %s   |   Camera: %s"],
+	["CENA %s   ·   CAMADAS %s   ·   CÂMERA %s", "SCENE %s   ·   LAYERS %s   ·   CAMERA %s"],
 	["nenhuma", "none"],
-	["Resposta ao som [%s] %.2f   (complexidade %.2f)%s", "Sound response [%s] %.2f   (complexity %.2f)%s"],
-	["   — silêncio: nada a mostrar", "   — silence: nothing to show"],
+	["%.2f  ·  complexidade %.2f", "%.2f  ·  complexity %.2f"],
+	["silêncio: nada a mostrar", "silence: nothing to show"],
 	["ERRO: %s", "ERROR: %s"],
-	["[Esc] configurações   [Tab] painel de controle   [R] RANDOM   [T] mutar   [Z] desfazer   [V] resposta ao som   [1-9] cenas prontas   [H] esconder",
-		"[Esc] settings   [Tab] control panel   [R] RANDOM   [T] mutate   [Z] undo   [V] sound response   [1-9] built-in scenes   [H] hide"],
+	["Painel", "Panel"],
+	["Esconder", "Hide"],
 	[" (desfeito)", " (undone)"],
 	["colada", "pasted"],
 	["Não foi possível abrir: %s (use .wav, .ogg ou .mp3)", "Could not open: %s (use .wav, .ogg or .mp3)"],
