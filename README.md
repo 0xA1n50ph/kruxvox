@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="KRUXVOX — audio · reactive · visuals" width="560">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mark-dark.svg">
+  <img src="docs/mark-light.svg" alt="KRUXVOX logo" width="96">
+</picture>
 
 # K R U X V O X
 
