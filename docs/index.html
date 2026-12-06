@@ -109,6 +109,15 @@
   .dl-shot { --ratio: auto; height: 100%; min-height: 240px; }
   .faq-shot { --ratio: 56.25%; margin-top: var(--s-5); }
   .footer__legal { flex-wrap: wrap; row-gap: var(--s-2); }
+  /* the closing slab on the page's own graphite (not the lit sand ground), the main action in signal orange */
+  .footer--statement {
+    background: var(--p-surface); color: var(--p-ink); border-top: 1px solid rgb(255 255 255 / .08);
+    --bg: var(--p-surface); --surface: #2b2d31; --ink: var(--p-ink); --muted: var(--p-muted);
+    --action: var(--p-action); --action-ink: var(--p-action-ink); --accent: var(--p-accent);
+    --line: rgb(241 241 239 / .12); --line-strong: rgb(241 241 239 / .24);
+  }
+  .close__word { font-size: clamp(56px, 19.4vw, 280px); line-height: 1; }
+  .closing__cta.close--word .btn--primary { flex: none; }
 
   @media (min-width: 640px) and (max-width: 1023px) {
     .faq-shot { --ratio: 100%; }
@@ -121,7 +130,6 @@
     #faq .grid > .faq { grid-column: 6 / span 7; }
   }
   @media (max-width: 639px) {
-    .closing__cta .btn--xl.btn--wide { padding-inline: var(--s-5); min-width: 0; }
     #download .dl-shot { --ratio: 120%; height: auto; min-height: 0; }
     #faq .faq-shot { --ratio: 150%; }
   }
@@ -129,7 +137,7 @@
 </head>
 <body>
 <!-- type: software (site-kind software): KRUXVOX, an audio-reactive 3D music visualizer for Windows
-     deal: hero centred (the frame holds a render loop of the app), nav nav-mega, close close-type, footer footer-statement,
+     deal: hero centred (the frame holds a render loop of the app), nav nav-mega, close close-word (the client asked for the name back), footer footer-statement on the page's graphite (the client rejected the sand ground),
            rhythm dark-band, buttons arrow, mark: the client's own logo (the app's five-bar mark), palette: the client's
            own (graphite #18191b, signal orange #ff4a1f, from the app's UI theme), pairing geist (the app's own UI
            fonts), radius sharp, lit ground sand
@@ -189,7 +197,7 @@
         <div class="btn-row"><a class="btn btn--primary" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#layers">See the 3D layers</a></div>
       </div>
       <div class="hero__window">
-        <video data-loop data-src="v/hero.mp4" data-src-sm="v/hero-sm.mp4" poster="v/hero.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="KRUXVOX playing a random scene: layers of 3D shapes pulsing and turning with a track"></video>
+        <video data-loop data-src="v/hero.mp4" data-src-sm="v/hero-sm.mp4" poster="v/hero.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="KRUXVOX playing a random scene: layers of 3D shapes pulsing and turning with a track"></video>
       </div>
     </div></div>
   </section>
@@ -204,12 +212,12 @@
           <article class="card card--row span-8 m-nolift">
             <h3>Carves terrain from the spectrogram</h3>
             <p>Recent sound scrolls toward the camera as a landscape of 64 bands, loud frequencies as ridges.</p>
-            <div class="panel panel--flush"><video data-loop data-src="v/l5.mp4" poster="v/l5.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A wireframe landscape rising and falling with the spectrum of the track"></video></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l5.mp4" poster="v/l5.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A wireframe landscape rising and falling with the spectrum of the track"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Breathes with the bass</h3>
             <p>A noise-shaped orb swells on the low end, ringed by bars for every band.</p>
-            <div class="panel panel--flush"><video data-loop data-src="v/l1.mp4" poster="v/l1.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A pink orb swelling inside glowing rings and a ring of bars"></video></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l1.mp4" poster="v/l1.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A pink orb swelling inside glowing rings and a ring of bars"></video></div>
           </article>
         </div>
       </div>
@@ -218,17 +226,17 @@
           <article class="card card--row span-4 m-nolift">
             <h3>Pulses a tunnel on the kick</h3>
             <p>Hexagon rings stream past the Fly camera over Hydra-style oscillator walls.</p>
-            <div class="panel panel--flush"><video data-loop data-src="v/l2.mp4" poster="v/l2.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="A tunnel of hexagon outlines rushing toward the camera"></video></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l2.mp4" poster="v/l2.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A tunnel of hexagon outlines rushing toward the camera"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Spins rings of shapes</h3>
             <p>Outlined polygons stack, turn and scale with the mids around a still centre.</p>
-            <div class="panel panel--flush"><video data-loop data-src="v/l4.mp4" poster="v/l4.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="Concentric outlined polygons turning and scaling"></video></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l4.mp4" poster="v/l4.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="Concentric outlined polygons turning and scaling"></video></div>
           </article>
           <article class="card card--row span-4 m-nolift">
             <h3>Raymarches a corridor</h3>
             <p>Distance-field structures fill in as the music gets denser and busier.</p>
-            <div class="panel panel--flush"><video data-loop data-src="v/l6.mp4" poster="v/l6.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="Crystal structures flying toward the camera through a dark corridor"></video></div>
+            <div class="panel panel--flush"><video data-loop data-src="v/l6.mp4" poster="v/l6.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="Crystal structures flying toward the camera through a dark corridor"></video></div>
           </article>
         </div>
       </div>
@@ -253,7 +261,7 @@
       </div>
       <figure class="app-shot fill">
         <div class="app-shot__bar" aria-hidden="true"><svg class="kx-mark" viewBox="0 0 100 100"><rect x="0" y="31" width="12" height="38" fill="#f1f1ef"/><rect x="22" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="44" y="0" width="12" height="100" fill="#ff4a1f"/><rect x="66" y="15" width="12" height="70" fill="#f1f1ef"/><rect x="88" y="31" width="12" height="38" fill="#f1f1ef"/></svg>KRUXVOX</div>
-        <video data-loop data-src="v/panel.mp4" data-src-sm="v/panel-sm.mp4" poster="v/panel.webp" muted playsinline loop preload="none" width="1600" height="900" aria-label="KRUXVOX running the DNA scene with the control panel open on the generator and sound response settings"></video>
+        <video data-loop data-src="v/panel.mp4" data-src-sm="v/panel-sm.mp4" poster="v/panel.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="KRUXVOX running the DNA scene with the control panel open on the generator and sound response settings"></video>
       </figure>
     </div>
   </section>
@@ -303,7 +311,7 @@
           </dl>
         </div>
         <figure class="frame frame--photo src-shot span-6 start-7">
-          <video class="frame__img" data-loop data-src="v/k58.mp4" poster="v/k58.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="A random KRUXVOX scene from seed 58: blue and gold forms pulsing with the bass"></video>
+          <video class="frame__img" data-loop data-src="v/k58.mp4" poster="v/k58.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A random KRUXVOX scene from seed 58: blue and gold forms pulsing with the bass"></video>
         </figure>
       </div>
     </div>
@@ -342,7 +350,7 @@
           <a class="btn btn--secondary" href="https://github.com/0xA1n50ph/kruxvox/releases/latest">Get the portable build</a>
         </article>
         <figure class="frame frame--photo dl-shot span-4">
-          <video class="frame__img" data-loop data-src="v/k1234.mp4" poster="v/k1234.webp" muted playsinline loop preload="none" width="640" height="360" aria-label="A random KRUXVOX scene from seed 1234"></video>
+          <video class="frame__img" data-loop data-src="v/k1234.mp4" poster="v/k1234.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A random KRUXVOX scene from seed 1234"></video>
         </figure>
       </div>
     </div>
@@ -356,7 +364,7 @@
           <p>Something missing or broken? The project lives on GitHub.</p>
           <a class="link" href="https://github.com/0xA1n50ph/kruxvox/issues">Report a problem on GitHub</a>
           <figure class="frame frame--photo faq-shot">
-            <video class="frame__img" data-loop data-src="v/k777.mp4" poster="v/k777.webp" muted playsinline loop preload="none" width="960" height="540" aria-label="A random KRUXVOX scene from seed 777"></video>
+            <video class="frame__img" data-loop data-src="v/k777.mp4" poster="v/k777.webp" muted playsinline loop preload="none" width="1920" height="1080" aria-label="A random KRUXVOX scene from seed 777"></video>
           </figure>
         </div>
         <div class="faq span-6 start-7">
@@ -373,12 +381,12 @@
 
 <footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head" data-moment="liquid-type">
-        <h2 id="close-h">Put your next track on screen</h2>
-        <p>Windows, 64-bit. English and Portuguese.</p>
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div data-moment="liquid-type"><h2 id="close-h">Put your next track on screen</h2><p class="t-lead">Windows, 64-bit. English and Portuguese.</p></div>
+        <a class="btn btn--primary" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#download">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <p class="close__word" aria-hidden="true">KRUXVOX</p>
     </div>
     <div class="closing__links">
       <div class="grid">
