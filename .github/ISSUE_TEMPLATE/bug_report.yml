@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security problem, please use Security → Report a vulnerability instead of an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open KRUXVOX
+        2. Press M with music playing
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: KRUXVOX version
+      placeholder: 0.1.0 (installer or portable)
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Audio source
+      options: [Audio file, Windows loopback (M), Microphone (N), Not audio related]
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and GPU
+      placeholder: Windows 11 24H2, NVIDIA RTX 3060
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: A screenshot, the scene seed shown in the HUD, or the console output if you ran from a terminal.

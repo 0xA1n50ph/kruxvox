@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The actions used by the Build workflow
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  # NAudio and other packages of the loopback helper
+  - package-ecosystem: nuget
+    directory: /helper/LoopbackCapture
+    schedule:
+      interval: monthly

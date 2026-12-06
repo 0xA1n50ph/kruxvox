@@ -15,6 +15,9 @@
 ![Renderer](https://img.shields.io/badge/render-Forward%2B%20%C2%B7%20D3D12-18191B)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Status](https://img.shields.io/badge/status-prototype-orange)
+![License](https://img.shields.io/badge/license-MIT-18191B)
+
+**[Website](https://0xa1n50ph.github.io/kruxvox/) · [Download for Windows](https://github.com/0xA1n50ph/kruxvox/releases/latest)**
 
 </div>
 
@@ -42,6 +45,10 @@ Everything is a **recipe**. Each scene is a set of parameters that can be random
 - **3 audio sources**: file (`.wav` / `.ogg` / `.mp3`), **Windows loopback** (whatever is playing on your PC, including FL Studio) and microphone.
 - **Low audio-to-visual latency**: analysis runs before each frame, with a lean FFT and 20 ms WASAPI capture.
 - **Built-in scenes** on keys `1`–`9`, plus scenes saved as JSON.
+
+## Download
+
+Get the installer or the portable build from the [latest release](https://github.com/0xA1n50ph/kruxvox/releases/latest) (64-bit Windows, Direct3D 12). Both include the loopback helper. The builds are not code-signed yet, so Windows SmartScreen may warn on first launch; each release lists the SHA-256 of its files.
 
 ## Getting started
 
@@ -160,6 +167,14 @@ helper/               .NET loopback capture
 - [ ] More layers (physics particles, imported meshes)
 - [ ] MIDI controller mapping for parameters
 - [x] Visual identity and UI redesign
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md). Changes are listed in the [CHANGELOG](CHANGELOG.md).
+
+## License
+
+KRUXVOX is released under the [MIT License](LICENSE). It ships with the Godot Engine, NAudio, the .NET runtime and the Geist fonts, each under its own licence: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 

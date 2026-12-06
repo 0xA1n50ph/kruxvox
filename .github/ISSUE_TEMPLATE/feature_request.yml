@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new layer, control or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like KRUXVOX to do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps
+      description: The music or the moment where you would use it.

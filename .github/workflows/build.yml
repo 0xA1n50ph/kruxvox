@@ -27,6 +27,11 @@ on:
 permissions:
   contents: read
 
+# Um build por versão de cada vez (evita duas execuções publicando a mesma release)
+concurrency:
+  group: build-${{ inputs.app_version }}
+  cancel-in-progress: false
+
 jobs:
   build-windows:
     name: Windows x86_64
@@ -47,6 +52,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validar versão da release
         if: inputs.export_mode == 'release'
@@ -78,7 +85,19 @@ jobs:
           $godotDir = Join-Path $env:RUNNER_TEMP "godot"
           New-Item -ItemType Directory -Force $godotDir | Out-Null
 
+          # Confere os downloads com o SHA-512 publicado pelo Godot antes de usá-los
+          Invoke-WebRequest "$base/SHA512-SUMS.txt" -OutFile "$godotDir/SHA512-SUMS.txt"
+          $sums = Get-Content "$godotDir/SHA512-SUMS.txt"
+          function Assert-Sha512([string]$file, [string]$name) {
+            $line = $sums | Where-Object { $_ -match "\s\*?$([regex]::Escape($name))\s*$" } | Select-Object -First 1
+            if (-not $line) { throw "SHA512-SUMS.txt não lista $name" }
+            $expected = ($line -split '\s+')[0].ToLower()
+            $actual = (Get-FileHash $file -Algorithm SHA512).Hash.ToLower()
+            if ($actual -ne $expected) { throw "SHA-512 de $name não confere" }
+          }
+
           Invoke-WebRequest "$base/Godot_v$($env:GODOT_VERSION)_win64.exe.zip" -OutFile "$godotDir/godot.zip"
+          Assert-Sha512 "$godotDir/godot.zip" "Godot_v$($env:GODOT_VERSION)_win64.exe.zip"
           Expand-Archive "$godotDir/godot.zip" -DestinationPath $godotDir -Force
           Remove-Item "$godotDir/godot.zip"
 
@@ -89,6 +108,7 @@ jobs:
           $tplDir = Join-Path $godotDir "editor_data/export_templates/$tplVersion"
           New-Item -ItemType Directory -Force $tplDir | Out-Null
           Invoke-WebRequest "$base/Godot_v$($env:GODOT_VERSION)_export_templates.tpz" -OutFile "$godotDir/templates.zip"
+          Assert-Sha512 "$godotDir/templates.zip" "Godot_v$($env:GODOT_VERSION)_export_templates.tpz"
           Expand-Archive "$godotDir/templates.zip" -DestinationPath "$godotDir/tpl" -Force
           Copy-Item "$godotDir/tpl/templates/*" $tplDir -Recurse -Force
           Remove-Item "$godotDir/templates.zip", "$godotDir/tpl" -Recurse -Force
@@ -119,6 +139,12 @@ jobs:
             -o "$env:BUILD_DIR/loopback"
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou" }
           Get-ChildItem "$env:BUILD_DIR/loopback" -Filter *.pdb | Remove-Item
+
+      - name: Incluir licenças
+        run: |
+          # O MIT do KRUXVOX, as notices de terceiros (Godot, NAudio, .NET, Geist) e a licença das fontes
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md $env:BUILD_DIR
+          Copy-Item fonts/OFL.txt (Join-Path $env:BUILD_DIR "OFL-Geist.txt")
 
       - name: Listar saída
         run: Get-ChildItem $env:BUILD_DIR -Recurse | Select-Object FullName, Length

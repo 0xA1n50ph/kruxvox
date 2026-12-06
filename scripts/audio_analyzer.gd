@@ -404,6 +404,9 @@ func _poll_loopback() -> void:
 		if pkt.size() < 16 or pkt.slice(0, 4).get_string_from_ascii() != "LBK1":
 			continue
 		var rate := pkt.decode_s32(4)
+		# só taxas de áudio plausíveis: um pacote corrompido não deve recriar o gerador
+		if rate < 8000 or rate > 384000:
+			continue
 		if rate != _gen_rate or _gen_playback == null:
 			_start_generator(rate)
 		var floats := pkt.slice(8).to_float32_array()

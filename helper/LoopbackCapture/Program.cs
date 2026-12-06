@@ -14,8 +14,18 @@ using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 
-int port = args.Length > 0 ? int.Parse(args[0]) : 47321;
-int parentPid = args.Length > 1 ? int.Parse(args[1]) : -1;
+// Argumentos inválidos encerram com código 2 em vez de uma exceção não tratada.
+int port = 47321, parentPid = -1;
+if (args.Length > 0 && (!int.TryParse(args[0], out port) || port is < 1 or > 65535))
+{
+    Console.Error.WriteLine($"porta inválida: {args[0]}");
+    return 2;
+}
+if (args.Length > 1 && !int.TryParse(args[1], out parentPid))
+{
+    Console.Error.WriteLine($"pid inválido: {args[1]}");
+    return 2;
+}
 
 Process? parent = null;
 if (parentPid > 0)
