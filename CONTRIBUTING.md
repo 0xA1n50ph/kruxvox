@@ -35,4 +35,10 @@ The points that trip people up:
   (a few `--write-movie` frames for visual changes help a lot).
 - Keep files UTF-8 with LF line endings (`.editorconfig`, `.gitattributes`).
 - Keep `*.import` files next to their assets; never commit `.godot/`, `build/` or `tools/loopback/`.
+- Note user-facing changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 - By contributing, you agree that your work is released under the project's [MIT License](LICENSE).
+
+## Releases (maintainers)
+
+1. Move the `## [Unreleased]` notes under `## [X.Y.Z] - date` in `CHANGELOG.md` and push.
+2. Actions → Build → Run workflow, mode `release`, version `X.Y.Z`. It refuses a version without its changelog section or one already released, then publishes the installer, the portable zip and the notes.

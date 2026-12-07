@@ -5,12 +5,14 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-06
+## [0.2.1] - 2026-12-06
 
-- Flash-safe mode (Settings → General, off by default): the screen's average brightness may rise at most 0.3 of relative luminance per second, so it cannot flash more than three times a second. The opening screen shows a photosensitivity warning with the switch.
-- MIT License, third-party notices, security policy and contribution guide.
-- Release builds ship `LICENSE` and `THIRD-PARTY-NOTICES.md`, and the build checks the Godot download against its SHA-512.
-- The app ignores loopback packets with an invalid sample rate; the helper rejects invalid arguments.
+Replaces 0.2.0, which was withdrawn: its flash-safe mode made little difference in practice, and a switch that suggests safety without providing it is worse than a clear warning, so it was removed.
+
+- **Photosensitivity warning:** the opening screen shows it right after the description, in the alert colour with an icon, with advice to consult a doctor first if you or anyone watching has epilepsy or has had seizures, and to stop at once on dizziness, altered vision or twitches. The website shows the same warning in the download section, the FAQ and the footer.
+- **Open source:** MIT License, third-party notices (Godot, NAudio, .NET, Geist), security policy, contribution guide, code of conduct and issue templates.
+- **Builds:** the installer and the portable build ship `LICENSE`, `THIRD-PARTY-NOTICES.md` and the font licence; the build checks the Godot download against its published SHA-512.
+- **Loopback:** the app ignores capture packets with an implausible sample rate, and the helper rejects an invalid port or PID instead of crashing.
 
 ## [0.1.0] - 2026-12-06
 
@@ -22,6 +24,6 @@ First public release.
 - Sound response mode, control panel, settings menu, English and Portuguese UI.
 - Windows installer and portable build.
 
-[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...v0.2.1
 [0.1.0]: https://github.com/0xA1n50ph/kruxvox/releases/tag/v0.1.0

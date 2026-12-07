@@ -2,7 +2,8 @@ name: Build
 
 # Execução apenas manual (Actions → Build → Run workflow). Sem triggers de push/PR.
 # Em modo "release", além dos artifacts, publica a GitHub Release v<app_version> com o instalador e o
-# zip portátil (falha antes do build se a versão for inválida ou se essa release já existir).
+# zip portátil, com a seção "## [<app_version>]" do CHANGELOG.md nas notas. Falha antes do build se a
+# versão for inválida, se essa release já existir ou se o CHANGELOG.md não tiver essa seção.
 # Em modo "debug", só gera os artifacts.
 on:
   workflow_dispatch:
@@ -65,6 +66,10 @@ jobs:
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) { throw "A release $tag já existe. Use uma nova versão ou apague a release antes." }
           $global:LASTEXITCODE = 0
+          # A release leva a seção da versão do CHANGELOG.md: sem ela, nada é publicado.
+          if (-not (Select-String -Path CHANGELOG.md -Pattern "^## \[$([regex]::Escape($env:APP_VERSION))\]" -Quiet)) {
+            throw "CHANGELOG.md não tem a seção '## [$env:APP_VERSION]'. Escreva o changelog da versão antes de publicar."
+          }
 
       - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
@@ -203,13 +208,29 @@ jobs:
           $tag = "v$env:APP_VERSION"
           $files = Get-ChildItem build/release -File | Sort-Object Name
           $sums = $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          # A seção "## [versão]" do CHANGELOG.md, até a próxima seção ou os links do fim
+          $changes = @(); $inside = $false
+          foreach ($line in Get-Content CHANGELOG.md -Encoding utf8) {
+            if ($line -match '^## \[') { if ($inside) { break }; $inside = $line -match "^## \[$([regex]::Escape($env:APP_VERSION))\]"; continue }
+            if ($line -match '^\[[^\]]+\]: ') { if ($inside) { break } else { continue } }
+            if ($inside) { $changes += $line }
+          }
+          $changes = ($changes -join "`n").Trim()
           $notes = @(
             "KRUXVOX $env:APP_VERSION for Windows (64-bit, Direct3D 12).",
+            "",
+            "## Changes",
+            "",
+            $changes,
+            "",
+            "## Download",
             "",
             "| File | What it is |",
             "| --- | --- |",
             "| ``KRUXVOX-Setup-$($env:APP_VERSION).exe`` | Installer. Installs for your user (no admin rights), adds a Start menu entry and an uninstaller. |",
             "| ``KRUXVOX-$($env:APP_VERSION)-windows-portable.zip`` | Portable build. Unzip anywhere and run ``KRUXVOX.exe``; the loopback helper sits in the ``loopback`` folder next to it. |",
+            "",
+            "> **Photosensitivity warning:** KRUXVOX shows flashing lights and fast-changing patterns that may trigger seizures in people with photosensitive epilepsy.",
             "",
             "The executables are not code-signed yet, so Windows SmartScreen may warn on first launch: choose **More info → Run anyway**.",
             "",

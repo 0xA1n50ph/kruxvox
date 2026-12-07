@@ -1,5 +1,5 @@
 extends RefCounted
-## Configurações do aplicativo (menu ESC): geral (idioma, modo seguro contra flashes), vídeo, gráficos e áudio.
+## Configurações do aplicativo (menu ESC): geral (idioma), vídeo, gráficos e áudio.
 ## Não fazem parte das receitas: ficam em user://settings.cfg e valem para qualquer cena.
 ## Cada seção é descrita por um esquema (params.gd), como o resto do projeto; o menu
 ## (ui/settings_menu.gd) é gerado a partir deles. A seção "analysis" é o próprio
@@ -28,8 +28,6 @@ const WINDOW_ARGS := ["--resolution", "--fullscreen", "--maximized", "--windowed
 static func general_schema() -> Array:
 	return [
 		P.e("language", "Idioma", I18n.LANGUAGES, 0),
-		P.b("flash_safe", "Modo seguro contra flashes", false,
-			{"hint": "Limita o brilho a no máximo 3 flashes por segundo, para pessoas com fotossensibilidade."}),
 	]
 
 
@@ -180,8 +178,6 @@ static func apply(main: Node, settings: Dictionary, section: String, key: String
 	match key:
 		"language":
 			I18n.set_language(v.language)
-		"flash_safe":
-			main.flash_safe = v.flash_safe
 		"window_mode":
 			_apply_window_mode(win, v)
 		"resolution":

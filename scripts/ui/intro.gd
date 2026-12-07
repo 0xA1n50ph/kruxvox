@@ -1,7 +1,7 @@
 extends Control
 ## Abertura: a marca (cinco barras) cresce, o wordmark e a linha de apoio aparecem e
-## somem; em seguida, o menu inicial (modal) com marca, resumo, os atalhos principais e o
-## aviso de fotossensibilidade (com o modo seguro contra flashes).
+## somem; em seguida, o menu inicial (modal) com marca, resumo, o aviso de fotossensibilidade
+## e os atalhos principais.
 ## Clicar no botão ou fora do painel fecha o menu com uma animação e libera o
 ## visualizador. O boot splash do Godot fica só preto (project.godot:
 ## boot_splash/show_image=false), porque ele não tem fade.
@@ -9,7 +9,6 @@ extends Control
 signal finished
 
 const Style := preload("res://scripts/ui/style.gd")
-const AppSettings := preload("res://scripts/app_settings.gd")
 
 const SPLASH_IN := 1.1
 const SPLASH_HOLD := 1.2
@@ -31,8 +30,6 @@ const KEYS := [
 enum Phase { SPLASH, MENU, CLOSING }
 
 var phase := Phase.SPLASH
-## O nó principal (main.gd), para ligar o modo seguro contra flashes pelo aviso.
-var main: Node
 var _bg: ColorRect
 var _splash: Control
 var _splash_mark: Style.Mark
@@ -137,6 +134,8 @@ func _build_menu() -> void:
 	about.add_theme_constant_override("line_spacing", 5)
 	root.add_child(about)
 
+	root.add_child(_photosensitivity_warning())
+
 	root.add_child(HSeparator.new())
 
 	var grid := GridContainer.new()
@@ -154,8 +153,6 @@ func _build_menu() -> void:
 		l.add_theme_color_override("font_color", Style.ink(0.7))
 		l.add_theme_font_size_override("font_size", 14)
 		grid.add_child(l)
-
-	root.add_child(_flash_warning())
 
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 4
@@ -180,45 +177,56 @@ func _build_menu() -> void:
 	bottom.add_child(_start)
 
 
-## Aviso de fotossensibilidade, com o modo seguro contra flashes (desligado por padrão) ao alcance.
-func _flash_warning() -> Control:
+## Aviso de fotossensibilidade: em destaque, na cor de alerta, logo depois da descrição.
+func _photosensitivity_warning() -> Control:
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Style.box(Style.SURFACE, Style.ink(0.1), 1, Style.RADIUS, 16, 14))
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	box.add_child(col)
-	col.add_child(Style.eyebrow("Aviso de fotossensibilidade", 0.6))
-	var text := Label.new()
-	text.text = ("O KRUXVOX mostra luzes que piscam e padrões que mudam rápido, que podem "
-		+ "provocar crises em pessoas com epilepsia fotossensível.")
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_theme_color_override("font_color", Style.ink(0.78))
-	text.add_theme_font_size_override("font_size", 14)
-	text.add_theme_constant_override("line_spacing", 4)
-	col.add_child(text)
+	var sb := Style.box(Color(Style.DANGER, 0.07), Color(Style.DANGER, 0.55), 1, Style.RADIUS, 16, 14)
+	sb.border_width_left = 3
+	box.add_theme_stylebox_override("panel", sb)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	col.add_child(row)
-	var toggle := CheckButton.new()
-	toggle.text = "Modo seguro contra flashes"
-	toggle.add_theme_font_size_override("font_size", 14)
-	toggle.button_pressed = main != null and bool(main.settings.general.flash_safe)
-	toggle.toggled.connect(func(on: bool) -> void:
-		if main == null:
-			return
-		main.settings.general.flash_safe = on
-		AppSettings.apply(main, main.settings, "general", "flash_safe")
-		AppSettings.save(main.settings, main.audio))
-	row.add_child(toggle)
-	var where := Label.new()
-	where.text = "Também em Configurações (Esc) → Geral."
-	where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	where.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	where.add_theme_font_size_override("font_size", 12)
-	where.add_theme_color_override("font_color", Style.ink(0.4))
-	row.add_child(where)
+	row.add_theme_constant_override("separation", 14)
+	box.add_child(row)
+	var icon := WarningIcon.new()
+	icon.custom_minimum_size = Vector2(22, 20)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(icon)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	row.add_child(col)
+	var title := Style.eyebrow("Aviso de fotossensibilidade", 1.0, 11)
+	title.add_theme_color_override("font_color", Style.DANGER)
+	col.add_child(title)
+	var main_text := Label.new()
+	main_text.text = ("O KRUXVOX mostra luzes que piscam e padrões que mudam rápido, que podem "
+		+ "provocar crises em pessoas com epilepsia fotossensível.")
+	main_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main_text.add_theme_color_override("font_color", Style.ink(0.95))
+	main_text.add_theme_font_size_override("font_size", 15)
+	main_text.add_theme_constant_override("line_spacing", 4)
+	col.add_child(main_text)
+	var advice := Label.new()
+	advice.text = ("Se você ou alguém que vai assistir tem epilepsia ou já teve convulsões, consulte "
+		+ "um médico antes de usar. Pare imediatamente se sentir tontura, visão alterada, espasmos "
+		+ "nos olhos ou nos músculos, ou desorientação.")
+	advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	advice.add_theme_color_override("font_color", Style.ink(0.7))
+	advice.add_theme_font_size_override("font_size", 13)
+	advice.add_theme_constant_override("line_spacing", 3)
+	col.add_child(advice)
 	return box
+
+
+## Triângulo de alerta com exclamação, desenhado (a fonte da interface não tem o glifo).
+class WarningIcon extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var c := Color("ff6b6b")  # Style.DANGER
+		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5, 0.0), Vector2(w, h), Vector2(0.0, h)]), c)
+		var ink := Color("18191b")
+		draw_line(Vector2(w * 0.5, h * 0.34), Vector2(w * 0.5, h * 0.66), ink, 2.0)
+		draw_rect(Rect2(w * 0.5 - 1.0, h * 0.76, 2.0, 2.0), ink)
 
 
 ## Linha de apoio da marca: sempre em inglês (faz parte do logotipo).
