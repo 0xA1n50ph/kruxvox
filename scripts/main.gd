@@ -22,6 +22,9 @@ const Intro := preload("res://scripts/ui/intro.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
+const FLASH_SHADER := preload("res://shaders/flash_state.gdshader")
+## Modo seguro contra flashes: subida máxima da luminância média da tela, por segundo.
+const FLASH_RISE := 0.3
 
 ## [id, script, título]
 const LAYERS := [
@@ -64,6 +67,12 @@ var kaleid_rot := 0.0
 var fb_shift_y := 0.0
 ## Fração da resolução da janela usada pelos buffers de feedback (configuração "Gráficos").
 var post_scale := 1.0
+## Modo seguro contra flashes (configuração "Geral"): dois estados 1 x 1 que se alternam.
+var flash_safe := false
+var flash_vps: Array[SubViewport] = []
+var flash_mats: Array[ShaderMaterial] = []
+var _flash_frame := 0
+var _flash_reset := true
 
 var bands_img: Image
 var bands_tex: ImageTexture
@@ -111,6 +120,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			settings.general.language = 1 if arg.get_slice("=", 1).begins_with("pt") else 0
+		elif arg == "--flash-safe":
+			settings.general.flash_safe = true
 	# Antes de montar a interface, para os textos montados com tr() já saírem no idioma certo.
 	I18n.set_language(settings.general.language)
 	col_a = state.palette.a
@@ -207,6 +218,25 @@ func _build_viewports() -> void:
 	grade.material = display_mat
 	layer.add_child(grade)
 
+	# Limitador de flashes: dois estados de 1 x 1 pixel em HDR, cada um lendo o outro.
+	for i in 2:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(1, 1)
+		vp.disable_3d = true
+		vp.use_hdr_2d = true
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var rect := ColorRect.new()
+		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var mat := ShaderMaterial.new()
+		mat.shader = FLASH_SHADER
+		rect.material = mat
+		vp.add_child(rect)
+		add_child(vp)
+		flash_vps.append(vp)
+		flash_mats.append(mat)
+	flash_mats[0].set_shader_parameter("prev_tex", flash_vps[1].get_texture())
+	flash_mats[1].set_shader_parameter("prev_tex", flash_vps[0].get_texture())
+
 
 func _resize() -> void:
 	var s := get_window().size
@@ -274,6 +304,7 @@ func _show_intro() -> void:
 	layer.layer = 20
 	add_child(layer)
 	intro = Intro.new()
+	intro.main = self
 	layer.add_child(intro)
 	intro.setup()
 	intro.finished.connect(func() -> void:
@@ -315,6 +346,7 @@ func _process(delta: float) -> void:
 			v.update(delta)
 	rig.update(delta)
 	_update_post(delta)
+	_update_flash_limit(delta)
 	if hud_layer.visible:
 		_update_hud()
 
@@ -380,6 +412,26 @@ func _update_post(delta: float) -> void:
 	m.set_shader_parameter("blend_mode", int(p.blend_mode))
 	fb_vps[cur].render_target_update_mode = SubViewport.UPDATE_ONCE
 	display.texture = fb_vps[cur].get_texture()
+
+
+## Modo seguro contra flashes: atualiza o estado do limitador com a imagem deste quadro.
+func _update_flash_limit(delta: float) -> void:
+	display_mat.set_shader_parameter("flash_safe", flash_safe)
+	if not flash_safe:
+		_flash_reset = true
+		return
+	var cur := _flash_frame % 2
+	_flash_frame += 1
+	var m := flash_mats[cur]
+	var p: Dictionary = state.post
+	for k in ["auto_gain", "gain_target", "brightness", "contrast", "saturation", "invert"]:
+		m.set_shader_parameter(k, p[k])
+	m.set_shader_parameter("frame_tex", display.texture)
+	m.set_shader_parameter("rise", FLASH_RISE * minf(delta, 0.05))
+	m.set_shader_parameter("reset", _flash_reset)
+	_flash_reset = false
+	flash_vps[cur].render_target_update_mode = SubViewport.UPDATE_ONCE
+	display_mat.set_shader_parameter("flash_state", flash_vps[cur].get_texture())
 
 
 func band_color(t: float) -> Color:

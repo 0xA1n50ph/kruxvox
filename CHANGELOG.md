@@ -5,6 +5,9 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+- Flash-safe mode (Settings → General, off by default): the screen's average brightness may rise at most 0.3 of relative luminance per second, so it cannot flash more than three times a second. The opening screen shows a photosensitivity warning with the switch.
 - MIT License, third-party notices, security policy and contribution guide.
 - Release builds ship `LICENSE` and `THIRD-PARTY-NOTICES.md`, and the build checks the Godot download against its SHA-512.
 - The app ignores loopback packets with an invalid sample rate; the helper rejects invalid arguments.
@@ -19,5 +22,6 @@ First public release.
 - Sound response mode, control panel, settings menu, English and Portuguese UI.
 - Windows installer and portable build.
 
-[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/0xA1n50ph/kruxvox/releases/tag/v0.1.0

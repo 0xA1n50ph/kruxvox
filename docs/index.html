@@ -145,6 +145,8 @@
     color: color-mix(in oklab, var(--p-inv-ink) calc(var(--kx-ink, 0) * 100%), var(--p-ink)); }
 
   /* download and questions */
+  .dl-warn { margin-top: var(--s-3); font-size: var(--t-small); color: var(--muted); max-width: 72ch; }
+  .dl-warn strong { color: var(--ink); font-weight: 500; }
   .card--plan .file { font: 500 14px/1.4 var(--font-mono); color: var(--muted); }
   .card--plan > .ic { width: 40px; height: 40px; justify-self: start; }
   .card--plan ul { display: grid; gap: var(--s-2); padding: 0; margin: 0; list-style: none; }
@@ -173,8 +175,8 @@
     #faq .grid > .faq { grid-column: 6 / span 7; }
   }
   @media (max-width: 639px) {
-    #download .dl-shot { --ratio: 120%; height: auto; min-height: 0; }
-    #faq .faq-shot { --ratio: 150%; }
+    #download .dl-shot { --ratio: 90%; height: auto; min-height: 0; }
+    #faq .faq-shot { --ratio: 108%; }
   }
 </style>
 </head>
@@ -363,6 +365,7 @@
         <div>
           <h2 id="download-h">Two builds for Windows, or the source</h2>
           <p>Both builds run on 64-bit Windows with Direct3D 12 and include the loopback helper, so you install nothing else.</p>
+          <p class="dl-warn"><strong>Photosensitivity warning.</strong> KRUXVOX shows flashing lights and fast-changing patterns that may trigger seizures in people with photosensitive epilepsy. Turn on flash-safe mode in Settings, General.</p>
         </div>
         <a class="link" href="https://github.com/0xA1n50ph/kruxvox#getting-started">Build it from source</a>
       </div>
@@ -408,10 +411,11 @@
           </figure>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Does the visualizer run on macOS or Linux?</h3><p>Not yet. KRUXVOX is built and tested on Windows, and loopback capture uses WASAPI, a Windows-only audio API.</p></div>
+          <div class="faq__item"><h3>Is the visualizer safe with photosensitive epilepsy?</h3><p>It flashes. Flash-safe mode, in Settings, General, caps it at three flashes a second. Videos on this page stay still with reduced motion on.</p></div>
+          <div class="faq__item"><h3>Does the visualizer run on macOS or Linux?</h3><p>Not yet; both are on the roadmap. Loopback capture uses WASAPI, a Windows-only audio API.</p></div>
           <div class="faq__item"><h3>Can the visualizer follow FL Studio as I produce?</h3><p>Yes. Press M and it hears whatever Windows plays, FL Studio included. No plugin and no audio routing.</p></div>
           <div class="faq__item"><h3>Why do 3D layers vanish in quiet parts?</h3><p>Sound response is on. Layers stay dark in silence and appear as the music gets more complex. Press V to turn it off.</p></div>
-          <div class="faq__item"><h3>Can I export a music video?</h3><p>Not from the app yet; it is on the roadmap. Record the window with any screen recorder for now.</p></div>
+          <div class="faq__item"><h3>Can I export a music video?</h3><p>Not yet; it is on the roadmap. Use a screen recorder for now.</p></div>
           <div class="faq__item"><h3>Is the visualizer interface in Portuguese?</h3><p>Yes. English by default; switch in Settings, General, Language.</p></div>
         </div>
       </div>

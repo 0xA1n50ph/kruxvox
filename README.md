@@ -118,6 +118,7 @@ Arguments go after `--`:
 | `--panel` | Start with the control panel open |
 | `--response` | Enable "Sound response" mode |
 | `--loopback` | Start capturing system audio |
+| `--flash-safe` | Start with flash-safe mode on |
 
 ### Rendering frames
 
@@ -164,7 +165,7 @@ helper/               .NET loopback capture
 
 ### Next
 
-- [ ] **Flash-safe mode**: cap flashes at three per second in the colour pass and show a photosensitivity notice on first launch.
+- [x] **Flash-safe mode**: caps flashes at three per second in the colour pass; the opening screen carries a photosensitivity warning with the switch (off by default, also in Settings → General).
 - [ ] **New version notice**: check the latest GitHub release on launch and show a quiet notice.
 - [ ] **Render a track to video**: pick an audio file, a scene and a format (16:9 for YouTube, 9:16 for Reels and TikTok, 1:1), render offline without dropped frames and mux the audio into an MP4.
 - [ ] **BPM detection**: estimate the tempo from the beats already detected, to sync LFOs, transitions and "auto random every N beats".
