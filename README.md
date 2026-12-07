@@ -162,11 +162,47 @@ helper/               .NET loopback capture
 
 ## Roadmap ideas
 
-- [ ] MIDI / FL Studio clock sync
-- [ ] Video export with audio
-- [ ] More layers (physics particles, imported meshes)
-- [ ] MIDI controller mapping for parameters
+### Next
+
+- [ ] **Flash-safe mode**: cap flashes at three per second in the colour pass and show a photosensitivity notice on first launch.
+- [ ] **New version notice**: check the latest GitHub release on launch and show a quiet notice.
+- [ ] **Render a track to video**: pick an audio file, a scene and a format (16:9 for YouTube, 9:16 for Reels and TikTok, 1:1), render offline without dropped frames and mux the audio into an MP4.
+- [ ] **BPM detection**: estimate the tempo from the beats already detected, to sync LFOs, transitions and "auto random every N beats".
+- [ ] **MIDI**: FL Studio clock sync (through a virtual port such as loopMIDI) and controller mapping for parameters.
+- [ ] **Modulation matrix**: link any panel parameter to a source (bass, mids, highs, one band, the kick or a tempo-synced LFO) with an amount, through a "mod" button on each parameter.
+- [ ] **More layers**: a growing library of layers to choose from, for example:
+  - [ ] physics particles;
+  - [ ] imported meshes (`.glb`, `.obj`);
+  - [ ] waveform and Lissajous ribbons;
+  - [ ] fractal and L-system growth;
+  - [ ] point clouds;
+  - [ ] an image or logo layer (album art, artist mark) that reacts to the sound.
+- [ ] **Loopback helper in Rust** (replaces the .NET helper; same local UDP protocol `LBK1`, so the Godot side only picks the executable per OS)
+  - [ ] Windows: WASAPI loopback through `cpal`, with the current behaviour (20 ms buffer, restart on default-device change, exit with the parent process), then remove the .NET helper.
+  - [ ] Linux: try PulseAudio / PipeWire "monitor" sources through Godot's own audio input first; if that falls short, a `cpal` backend in the same helper.
+  - [ ] macOS: a module on ScreenCaptureKit (macOS 13+) or Core Audio process taps (macOS 14.2+); a virtual device such as BlackHole as the fallback for older systems.
+- [ ] **macOS and Linux builds**
+  - [ ] Godot launches the right helper for each OS (or none), and the UI hides loopback where it is unavailable.
+  - [ ] Export presets for macOS (universal) and Linux (x86_64), checked on Metal/Vulkan (Windows stays on Direct3D 12).
+  - [ ] Build workflow: a job per platform, macOS signing and notarization, a `.dmg` for macOS and a `.tar.gz` (or AppImage) for Linux in each release.
+  - [ ] Update the website and README requirements once the builds are out.
+- [ ] **Smooth scene transitions**: blend between recipes over one to four bars instead of switching at once on `R`, `T` and `1`-`9`.
+- [ ] **Clean output**: the image alone on a second window or monitor, for a projector or OBS.
+
+### Later
+
+- [ ] **OSC control**: change scenes and parameters from a phone (TouchOSC), Ableton or any OSC app.
+- [ ] **Spout / Syphon or NDI output**: send the image straight to OBS or Resolume without screen capture.
+- [ ] **Scene codes**: copy and paste a scene as a short text (seed and locks, or the packed recipe) to share it.
+
+### Project
+
+- [ ] **Automated test in CI**: render a few frames of every built-in scene in the Build workflow and fail on black frames or script errors.
+
+### Done
+
 - [x] Visual identity and UI redesign
+- [x] Windows installer and portable build, published by the Build workflow (0.1.0)
 
 ## Contributing
 
