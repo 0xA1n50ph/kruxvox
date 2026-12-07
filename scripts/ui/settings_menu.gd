@@ -8,6 +8,7 @@ const P := preload("res://scripts/params.gd")
 const S := preload("res://scripts/scene_schema.gd")
 const AppSettings := preload("res://scripts/app_settings.gd")
 const Style := preload("res://scripts/ui/style.gd")
+const SupportDialog := preload("res://scripts/ui/support_dialog.gd")
 
 const PANEL_SIZE := Vector2(720, 620)
 const LABEL_W := 250.0
@@ -20,6 +21,7 @@ var _tab_sections: Array[PackedStringArray] = []
 var _devices := {}   # "output_device"/"input_device" -> OptionButton
 var _back: Button
 var _quit_dialog: ConfirmationDialog
+var _support: SupportDialog
 
 
 func setup(m: Node) -> void:
@@ -102,6 +104,10 @@ func setup(m: Node) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
+	var support := _button(footer, "Apoiar", open_support)
+	support.theme_type_variation = "GhostButton"
+	support.icon = Style.heart()
+	support.tooltip_text = "Apoie o projeto no Ko-fi"
 	var quit := _button(footer, "Sair do KRUXVOX", func() -> void: _quit_dialog.popup_centered())
 	quit.theme_type_variation = "DangerButton"
 	_back = _button(footer, "Voltar", close)
@@ -116,6 +122,11 @@ func setup(m: Node) -> void:
 	_quit_dialog.confirmed.connect(main.quit_app)
 	add_child(_quit_dialog)
 
+	_support = SupportDialog.new()
+	add_child(_support)
+	_support.setup()
+	_support.closed.connect(_on_support_closed)
+
 
 # --- Abrir / fechar ------------------------------------------------------------
 
@@ -127,11 +138,30 @@ func open() -> void:
 	_back.grab_focus()
 
 
+## Modal "Apoie o projeto" (Ko-fi), sobre o menu.
+func open_support() -> void:
+	_support.open()
+
+
+## Esc: fecha primeiro o modal de apoio, se aberto; senão, o menu.
+func escape() -> void:
+	if _support.visible:
+		_support.close()
+	else:
+		close()
+
+
+func _on_support_closed() -> void:
+	if visible:
+		_back.grab_focus()
+
+
 func close() -> void:
 	if not visible:
 		return
 	visible = false
 	_quit_dialog.hide()
+	_support.close()
 	main.save_settings()
 
 

@@ -5,6 +5,8 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
+- **Support the project:** a discreet "Support" button in the settings menu opens a window with the project's Ko-fi page (ko-fi.com/ainsoph), which opens in your browser; the link can also be copied.
+
 ## [0.2.1] - 2026-12-06
 
 Replaces 0.2.0, which was withdrawn: its flash-safe mode made little difference in practice, and a switch that suggests safety without providing it is worse than a clear warning, so it was removed.

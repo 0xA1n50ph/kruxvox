@@ -147,6 +147,9 @@ func _ready() -> void:
 			panel.visible = true
 		elif arg == "--settings":
 			settings_menu.open()
+		elif arg == "--support":
+			settings_menu.open()
+			settings_menu.open_support()
 		elif arg == "--response":
 			state.response.enabled = true
 			panel.refresh()
@@ -655,7 +658,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Com o menu aberto, os atalhos do visualizador ficam desligados.
 		var k := event as InputEventKey
 		if k and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
-			settings_menu.close()
+			settings_menu.escape()
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.pressed:

@@ -343,6 +343,21 @@ static func dot(d: int, c: Color) -> ImageTexture:
 		func(_p: Vector2) -> Color: return c)
 
 
+## Coração cheio (botão "Apoiar"): dois círculos e um V. Branco por padrão, para o
+## botão tingir com icon_*_color.
+static func heart(s := 12, c := Color.WHITE) -> ImageTexture:
+	var k := s / 12.0
+	var c1 := Vector2(3.9, 4.4) * k
+	var c2 := Vector2(8.1, 4.4) * k
+	var r := 2.5 * k
+	var tip := 10.6 * k
+	var slope := 4.6 / 6.2
+	var sdf := func(p: Vector2) -> float:
+		var v := maxf(c1.y - p.y, (absf(p.x - s * 0.5) - (tip - p.y) * slope) / sqrt(1.0 + slope * slope))
+		return minf(minf(p.distance_to(c1) - r, p.distance_to(c2) - r), v)
+	return _raster(s, s, sdf, func(_p: Vector2) -> Color: return c)
+
+
 ## Chave liga/desliga em pílula. Ligada: trilho no acento, botão escuro à direita.
 static func toggle(on: bool, enabled: bool) -> ImageTexture:
 	var w := 28

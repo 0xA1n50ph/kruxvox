@@ -212,6 +212,12 @@ Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBU
 
 KRUXVOX is released under the [MIT License](LICENSE). It ships with the Godot Engine, NAudio, the .NET runtime and the Geist fonts, each under its own licence: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
+## Support the project
+
+KRUXVOX is free and open source. If it is part of your work and you'd like to contribute, any amount helps: **[support the project on Ko-fi](https://ko-fi.com/ainsoph)**.
+
+<p align="center"><a href="https://ko-fi.com/ainsoph"><img src="docs/support-kofi.svg" alt="Support KRUXVOX on Ko-fi (ko-fi.com/ainsoph)" width="640"></a></p>
+
 ---
 
 <div align="center">

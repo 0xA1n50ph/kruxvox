@@ -70,6 +70,18 @@ const PAIRS := [
 	["Sair", "Quit"],
 	["Fechar o KRUXVOX?", "Close KRUXVOX?"],
 	["Cancelar", "Cancel"],
+
+	# --- Apoio (ui/support_dialog.gd) ---
+	["Apoiar", "Support"],
+	["Apoie o projeto no Ko-fi", "Support the project on Ko-fi"],
+	["Apoie o projeto", "Support the project"],
+	["fechar", "close"],
+	["O KRUXVOX é gratuito e de código aberto. Se ele faz parte do seu trabalho e você quiser contribuir, qualquer valor ajuda.", "KRUXVOX is free and open source. If it is part of your work and you'd like to contribute, any amount helps."],
+	["O pagamento acontece no site do Ko-fi, no seu navegador. O KRUXVOX não recebe nenhum dado seu.", "Payment happens on the Ko-fi website, in your browser. KRUXVOX receives none of your data."],
+	["Copiar link", "Copy link"],
+	["Copiado", "Copied"],
+	["Fechar", "Close"],
+	["Abrir no navegador", "Open in browser"],
 	["DISPOSITIVOS", "DEVICES"],
 	["Saída de som", "Sound output"],
 	["Entrada (microfone)", "Input (microphone)"],
