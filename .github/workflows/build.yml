@@ -124,6 +124,19 @@ jobs:
           if (-not $exe) { throw "Executável console do Godot não encontrado" }
           "GODOT=$($exe.FullName)" >> $env:GITHUB_ENV
 
+      - name: Gravar versão no projeto
+        run: |
+          # O app lê application/config/version para o aviso de nova versão (update_check.gd),
+          # e o export usa o mesmo valor nos metadados do executável.
+          $path = "project.godot"
+          $text = Get-Content $path -Raw
+          # Sem âncora de fim de linha: o checkout no Windows pode trazer CRLF.
+          $pattern = '(?m)^config/version="[^"\r\n]*"'
+          if ($text -notmatch $pattern) { throw "project.godot não tem config/version" }
+          $text = $text -replace $pattern, "config/version=`"$env:APP_VERSION`""
+          [IO.File]::WriteAllText((Resolve-Path $path), $text)
+          Select-String -Path $path -Pattern '^config/version='
+
       - name: Importar assets
         run: |
           & $env:GODOT --headless --path . --import

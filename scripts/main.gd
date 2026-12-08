@@ -20,6 +20,7 @@ const I18n := preload("res://scripts/i18n.gd")
 const SettingsMenu := preload("res://scripts/ui/settings_menu.gd")
 const Intro := preload("res://scripts/ui/intro.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
+const UpdateCheck := preload("res://scripts/update_check.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
 
@@ -75,6 +76,8 @@ var intro: Intro
 var hud: Hud
 var hud_layer: CanvasLayer
 var file_dialog: FileDialog
+## Aviso de nova versão (consulta a última release do GitHub).
+var updater: UpdateCheck
 
 var col_a := Color.WHITE
 var col_b := Color.WHITE
@@ -129,6 +132,9 @@ func _ready() -> void:
 		v.title = def[2]
 		visuals[def[0]] = v
 		layer_order.append(def[0])
+	updater = UpdateCheck.new()
+	add_child(updater)
+	updater.changed.connect(_on_update_status)
 	_build_ui()
 	load_builtin(0, false)
 
@@ -159,6 +165,8 @@ func _ready() -> void:
 		analyzer.start_loopback()
 	elif not args.is_empty() and not args[0].begins_with("--"):
 		analyzer.load_file(args[0])
+	if settings.general.check_updates:
+		updater.check()
 
 
 # --- Construção ----------------------------------------------------------------
@@ -249,6 +257,11 @@ func _build_ui() -> void:
 	hud = Hud.new()
 	hud_layer.add_child(hud)
 	hud.setup()
+	hud.update_opened.connect(updater.open_release_page)
+	hud.update_dismissed.connect(func() -> void:
+		settings.general.dismissed_update = updater.latest
+		save_settings()
+		hud.set_update(""))
 
 	panel = ControlPanel.new()
 	hud_layer.add_child(panel)
@@ -270,6 +283,13 @@ func _build_ui() -> void:
 	file_dialog.use_native_dialog = true
 	file_dialog.file_selected.connect(_load_file)
 	add_child(file_dialog)
+
+
+## Aviso no HUD quando há versão nova que a pessoa ainda não dispensou.
+func _on_update_status() -> void:
+	var available := updater.status == UpdateCheck.Status.AVAILABLE
+	var dismissed: bool = updater.latest == settings.general.dismissed_update
+	hud.set_update(updater.latest if available and not dismissed else "")
 
 
 func _show_intro() -> void:

@@ -2,7 +2,12 @@ extends Control
 ## Informações na tela (tecla H). Canto superior esquerdo: fonte de áudio, cena /
 ## camadas / câmera, níveis B·M·H com FPS e, com "Resposta ao som", a presença.
 ## Rodapé: os atalhos como teclas (some quando o painel está aberto).
+## Canto superior direito: aviso discreto de nova versão (update_check.gd), também
+## escondido com o painel aberto; "Ver novidades" abre a release, × dispensa a versão.
 ## main._update_hud monta os textos (já traduzidos) e chama set_info a cada frame.
+
+signal update_opened
+signal update_dismissed
 
 const Style := preload("res://scripts/ui/style.gd")
 
@@ -28,6 +33,10 @@ var _response_text: Label
 var _error: Label
 var _keys: HBoxContainer
 var _keys_scrim: TextureRect
+var _notice: PanelContainer
+var _notice_text: Label
+var _notice_version := ""
+var _notice_wanted := false
 
 
 func setup() -> void:
@@ -96,6 +105,64 @@ func setup() -> void:
 		l.text = pair[1]
 		_keys.add_child(item)
 
+	_build_notice()
+
+
+func _build_notice() -> void:
+	_notice = PanelContainer.new()
+	_notice.add_theme_stylebox_override("panel", Style.box(Color(Style.BG, 0.92), Style.ink(0.1), 1, Style.RADIUS, 14, 10))
+	_notice.anchor_left = 1.0
+	_notice.anchor_right = 1.0
+	_notice.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_notice.offset_right = -24
+	_notice.offset_left = -24
+	_notice.offset_top = 20
+	_notice.visible = false
+	add_child(_notice)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_notice.add_child(row)
+	var dot := TextureRect.new()
+	dot.texture = Style.dot(6, Style.ACCENT)
+	dot.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(dot)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 3)
+	row.add_child(col)
+	col.add_child(Style.eyebrow("Nova versão", 0.45))
+	_notice_text = Label.new()
+	_notice_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_notice_text.add_theme_font_override("font", Style.font(500))
+	_notice_text.add_theme_color_override("font_color", Style.ink(0.92))
+	col.add_child(_notice_text)
+	var open := Button.new()
+	open.text = "Ver novidades"
+	open.theme_type_variation = "GhostButton"
+	open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	open.focus_mode = Control.FOCUS_NONE
+	open.pressed.connect(func() -> void: update_opened.emit())
+	row.add_child(open)
+	var close := Button.new()
+	close.text = "×"
+	close.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	close.tooltip_text = "Dispensar este aviso"
+	close.theme_type_variation = "GhostButton"
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	close.focus_mode = Control.FOCUS_NONE
+	close.add_theme_font_size_override("font_size", 16)
+	close.pressed.connect(func() -> void: update_dismissed.emit())
+	row.add_child(close)
+
+
+## Mostra (versão não vazia) ou esconde o aviso de nova versão.
+func set_update(version: String) -> void:
+	_notice_version = version
+	_notice_wanted = version != ""
+	_notice_text.text = tr("KRUXVOX %s disponível") % version
+	if not _notice_wanted:
+		_notice.visible = false
+
 
 func set_info(source: String, meta: String, bands: Vector3, fps: int, response: float,
 		response_text: String, error: String, show_keys: bool) -> void:
@@ -111,12 +178,14 @@ func set_info(source: String, meta: String, bands: Vector3, fps: int, response: 
 	_error.text = error
 	_keys.visible = show_keys
 	_keys_scrim.visible = show_keys
+	_notice.visible = _notice_wanted and show_keys
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _response_row:
 		var rl: Label = _response_row.get_child(0)
 		rl.text = tr(rl.get_meta("key")).to_upper()
+		_notice_text.text = tr("KRUXVOX %s disponível") % _notice_version
 
 
 func _scrim(bottom: bool, height: float, alpha: float) -> TextureRect:

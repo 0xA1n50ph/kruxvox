@@ -71,6 +71,21 @@ const PAIRS := [
 	["Fechar o KRUXVOX?", "Close KRUXVOX?"],
 	["Cancelar", "Cancel"],
 
+	# --- Atualizações (update_check.gd, ui/hud.gd, ui/settings_menu.gd) ---
+	["Procurar atualizações ao abrir", "Check for updates on launch"],
+	["Consulta o GitHub uma vez ao abrir para ver se há versão nova. Nada além disso é enviado.", "Asks GitHub once on launch whether there is a new version. Nothing else is sent."],
+	["ATUALIZAÇÕES", "UPDATES"],
+	["Versão %s", "Version %s"],
+	["procurando…", "checking…"],
+	["você está na versão mais recente.", "you're on the latest version."],
+	["KRUXVOX %s disponível", "KRUXVOX %s available"],
+	["não foi possível consultar o GitHub.", "couldn't reach GitHub."],
+	["Ver novidades e baixar", "See what's new and download"],
+	["Procurar agora", "Check now"],
+	["Nova versão", "New version"],
+	["Ver novidades", "What's new"],
+	["Dispensar este aviso", "Dismiss this notice"],
+
 	# --- Apoio (ui/support_dialog.gd) ---
 	["Apoiar", "Support"],
 	["Apoie o projeto no Ko-fi", "Support the project on Ko-fi"],

@@ -165,7 +165,7 @@ helper/               .NET loopback capture
 ### Next
 
 - [x] **Photosensitivity warning**: shown prominently on the opening screen and on the website. (A flash-safe mode shipped in 0.2.0 and was removed: it could not make the visuals safe, and a switch that promises safety without delivering it is worse than a clear warning.)
-- [ ] **New version notice**: check the latest GitHub release on launch and show a quiet notice.
+- [x] **New version notice**: check the latest GitHub release on launch and show a quiet notice (can be turned off in Settings → General).
 - [ ] **Render a track to video**: pick an audio file, a scene and a format (16:9 for YouTube, 9:16 for Reels and TikTok, 1:1), render offline without dropped frames and mux the audio into an MP4.
 - [ ] **BPM detection**: estimate the tempo from the beats already detected, to sync LFOs, transitions and "auto random every N beats".
 - [ ] **MIDI**: FL Studio clock sync (through a virtual port such as loopMIDI) and controller mapping for parameters.

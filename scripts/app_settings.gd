@@ -28,6 +28,8 @@ const WINDOW_ARGS := ["--resolution", "--fullscreen", "--maximized", "--windowed
 static func general_schema() -> Array:
 	return [
 		P.e("language", "Idioma", I18n.LANGUAGES, 0),
+		P.b("check_updates", "Procurar atualizações ao abrir", true,
+			{"hint": "Consulta o GitHub uma vez ao abrir para ver se há versão nova. Nada além disso é enviado."}),
 	]
 
 
@@ -97,6 +99,7 @@ static func defaults() -> Dictionary:
 		d[section] = P.defaults(schema(section))
 	d.sound.output_device = DEFAULT_DEVICE
 	d.sound.input_device = DEFAULT_DEVICE
+	d.general.dismissed_update = ""   # versão cujo aviso foi fechado (não volta a aparecer)
 	return d
 
 
@@ -119,6 +122,7 @@ static func load_into(settings: Dictionary, analysis: Dictionary) -> void:
 	_read_section(cfg, "analysis", analysis, schema("analysis"))
 	for key in ["output_device", "input_device"]:
 		settings.sound[key] = str(cfg.get_value("sound", key, DEFAULT_DEVICE))
+	settings.general.dismissed_update = str(cfg.get_value("general", "dismissed_update", ""))
 
 
 static func _read_section(cfg: ConfigFile, section: String, values: Dictionary, sch: Array) -> void:

@@ -1,5 +1,5 @@
 extends Control
-## Menu de configurações (tecla ESC): Geral (idioma), Vídeo, Gráficos e Áudio, mais "Sair".
+## Menu de configurações (tecla ESC): Geral (idioma, atualizações), Vídeo, Gráficos e Áudio, mais "Sair".
 ## As linhas são geradas dos esquemas de app_settings.gd e escrevem em main.settings
 ## (e em main.audio, na parte "Análise do som"). Cada mudança é aplicada na hora;
 ## o arquivo é salvo ao fechar o menu e ao sair.
@@ -9,6 +9,7 @@ const S := preload("res://scripts/scene_schema.gd")
 const AppSettings := preload("res://scripts/app_settings.gd")
 const Style := preload("res://scripts/ui/style.gd")
 const SupportDialog := preload("res://scripts/ui/support_dialog.gd")
+const UpdateCheck := preload("res://scripts/update_check.gd")
 
 const PANEL_SIZE := Vector2(720, 620)
 const LABEL_W := 250.0
@@ -22,6 +23,9 @@ var _devices := {}   # "output_device"/"input_device" -> OptionButton
 var _back: Button
 var _quit_dialog: ConfirmationDialog
 var _support: SupportDialog
+var _update_text: Label
+var _update_check_btn: Button
+var _update_get_btn: Button
 
 
 func setup(m: Node) -> void:
@@ -87,7 +91,11 @@ func setup(m: Node) -> void:
 	root.add_child(_tabs)
 
 	var general := _add_tab("Geral", PackedStringArray(["general"]))
-	_build_schema(general, "general", main.settings.general)
+	for p: Dictionary in AppSettings.general_schema():
+		if p.id == "check_updates":
+			_subtitle(general, "ATUALIZAÇÕES")
+		_row(general, "general", main.settings.general, p)
+	_build_updates(general)
 	var video := _add_tab("Vídeo", PackedStringArray(["video"]))
 	_build_schema(video, "video", main.settings.video)
 	var graphics := _add_tab("Gráficos", PackedStringArray(["graphics"]))
@@ -199,6 +207,49 @@ func _build_audio(parent: VBoxContainer) -> void:
 	_build_schema(parent, "sound", main.settings.sound)
 	_subtitle(parent, "ANÁLISE DO SOM (COMO O VISUAL REAGE)")
 	_build_schema(parent, "analysis", main.audio)
+
+
+## Versão atual, resultado da última consulta, "Procurar agora" e, se houver versão
+## nova, o botão que abre a página da release.
+func _build_updates(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	_update_text = Label.new()
+	_update_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_update_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_update_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_update_text.add_theme_color_override("font_color", Style.ink(0.6))
+	_update_text.add_theme_font_size_override("font_size", 13)
+	row.add_child(_update_text)
+	_update_get_btn = _button(row, "Ver novidades e baixar", func() -> void: main.updater.open_release_page())
+	_update_get_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_update_check_btn = _button(row, "Procurar agora", func() -> void: main.updater.check())
+	_update_check_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	main.updater.changed.connect(_refresh_updates)
+	_refresh_updates()
+
+
+func _refresh_updates() -> void:
+	var u: UpdateCheck = main.updater
+	var text := tr("Versão %s") % UpdateCheck.current_version()
+	match u.status:
+		UpdateCheck.Status.CHECKING:
+			text += "  ·  " + tr("procurando…")
+		UpdateCheck.Status.UP_TO_DATE:
+			text += "  ·  " + tr("você está na versão mais recente.")
+		UpdateCheck.Status.AVAILABLE:
+			text += "  ·  " + tr("KRUXVOX %s disponível") % u.latest
+		UpdateCheck.Status.FAILED:
+			text += "  ·  " + tr("não foi possível consultar o GitHub.")
+	_update_text.text = text
+	_update_get_btn.visible = u.status == UpdateCheck.Status.AVAILABLE
+	_update_check_btn.disabled = u.status == UpdateCheck.Status.CHECKING or not UpdateCheck.allowed()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _update_text:
+		_refresh_updates()
 
 
 func _subtitle(parent: Container, text: String) -> void:

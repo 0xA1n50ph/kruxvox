@@ -5,7 +5,11 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
-- **Support the project:** a discreet "Support" button in the settings menu opens a window with the project's Ko-fi page (ko-fi.com/ainsoph), which opens in your browser; the link can also be copied.
+## [0.3.0] - 2026-12-07
+
+- **New version notice:** on launch the app checks GitHub for a newer release and, if there is one, shows a quiet notice in the top-right corner with a link to what's new; closing it hides that version for good. Settings › General shows the current version, a "Check now" button and a switch to turn the check off. Only the request to GitHub's public API is sent.
+- **Support the project:** a discreet "Support" button in the settings menu opens a window with the project's Ko-fi page (ko-fi.com/ainsoph), which opens in your browser; the link can also be copied. The README ends with a support section.
+- **Builds:** the release version is written into the app, so it shows in Settings › General and in the executable's file details.
 
 ## [0.2.1] - 2026-12-06
 
@@ -26,6 +30,7 @@ First public release.
 - Sound response mode, control panel, settings menu, English and Portuguese UI.
 - Windows installer and portable build.
 
-[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...v0.2.1
 [0.1.0]: https://github.com/0xA1n50ph/kruxvox/releases/tag/v0.1.0
