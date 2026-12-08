@@ -93,6 +93,9 @@ func _build_header(parent: VBoxContainer) -> void:
 	var wm := Style.wordmark(12, 0.92)
 	wm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(wm)
+	var video := _button(row, "Renderizar vídeo", func() -> void: main.render_dialog.open())
+	video.theme_type_variation = "ChipButton"
+	video.tooltip_text = "Gravar a música num MP4 com a cena atual (G)."
 	row.add_child(Style.keycap("Tab"))
 	var line := HSeparator.new()
 	parent.add_child(line)

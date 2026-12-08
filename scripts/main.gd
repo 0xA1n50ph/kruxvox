@@ -21,6 +21,8 @@ const SettingsMenu := preload("res://scripts/ui/settings_menu.gd")
 const Intro := preload("res://scripts/ui/intro.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const UpdateCheck := preload("res://scripts/update_check.gd")
+const VideoRender := preload("res://scripts/video_render.gd")
+const RenderDialog := preload("res://scripts/ui/render_dialog.gd")
 const POST_SHADER := preload("res://shaders/post_feedback.gdshader")
 const COLOR_SHADER := preload("res://shaders/post_color.gdshader")
 
@@ -60,11 +62,14 @@ var fb_vps: Array[SubViewport] = []
 var fb_mats: Array[ShaderMaterial] = []
 var fb_frame := 0
 var display: TextureRect
+var grade_rect: ColorRect
 var display_mat: ShaderMaterial
 var kaleid_rot := 0.0
 var fb_shift_y := 0.0
 ## Fração da resolução da janela usada pelos buffers de feedback (configuração "Gráficos").
 var post_scale := 1.0
+## Tamanho fixo da imagem (renderização de vídeo); zero = acompanha a janela.
+var render_size := Vector2i.ZERO
 
 var bands_img: Image
 var bands_tex: ImageTexture
@@ -76,6 +81,10 @@ var intro: Intro
 var hud: Hud
 var hud_layer: CanvasLayer
 var file_dialog: FileDialog
+## Janela "Renderizar vídeo" (tecla G).
+var render_dialog: RenderDialog
+## Só no processo de renderização (--render=<job>): conduz a gravação do vídeo.
+var video_render: VideoRender
 ## Aviso de nova versão (consulta a última release do GitHub).
 var updater: UpdateCheck
 
@@ -111,9 +120,13 @@ func _ready() -> void:
 	audio = P.defaults(S.audio_schema())
 	settings = AppSettings.defaults()
 	AppSettings.load_into(settings, audio)
+	var render_job := {}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			settings.general.language = 1 if arg.get_slice("=", 1).begins_with("pt") else 0
+		elif arg.begins_with("--render="):
+			render_job = VideoRender.load_job(arg.trim_prefix("--render="))
+			settings.general.language = int(render_job.get("language", 0))
 	# Antes de montar a interface, para os textos montados com tr() já saírem no idioma certo.
 	I18n.set_language(settings.general.language)
 	col_a = state.palette.a
@@ -142,6 +155,9 @@ func _ready() -> void:
 	get_window().size_changed.connect(_resize)
 	AppSettings.apply_all(self, settings)
 	_resize()
+	if AppSettings.is_render_process():
+		_start_render(render_job)
+		return
 
 	var args := OS.get_cmdline_user_args()
 	for arg in args:
@@ -156,6 +172,8 @@ func _ready() -> void:
 		elif arg == "--support":
 			settings_menu.open()
 			settings_menu.open_support()
+		elif arg == "--video":
+			render_dialog.open.call_deferred()
 		elif arg == "--response":
 			state.response.enabled = true
 			panel.refresh()
@@ -217,10 +235,13 @@ func _build_viewports() -> void:
 	display_mat.shader = COLOR_SHADER
 	grade.material = display_mat
 	layer.add_child(grade)
+	grade_rect = grade
 
 
 func _resize() -> void:
 	var s := get_window().size
+	if render_size != Vector2i.ZERO:
+		s = render_size
 	s = Vector2i(maxi(s.x, 16), maxi(s.y, 16))
 	scene_vp.size = s
 	var fb_size := Vector2i(maxi(roundi(s.x * post_scale), 16), maxi(roundi(s.y * post_scale), 16))
@@ -275,6 +296,9 @@ func _build_ui() -> void:
 	settings_menu = SettingsMenu.new()
 	menu_layer.add_child(settings_menu)
 	settings_menu.setup(self)
+	render_dialog = RenderDialog.new()
+	menu_layer.add_child(render_dialog)
+	render_dialog.setup(self)
 
 	file_dialog = FileDialog.new()
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -290,6 +314,41 @@ func _on_update_status() -> void:
 	var available := updater.status == UpdateCheck.Status.AVAILABLE
 	var dismissed: bool = updater.latest == settings.general.dismissed_update
 	hud.set_update(updater.latest if available and not dismissed else "")
+
+
+## Processo de renderização: aplica a cena e os ajustes da tarefa, renderiza na
+## qualidade máxima (independente das configurações gráficas) e entrega a
+## gravação a video_render.gd. Sem intro, HUD, atalhos nem configurações salvas.
+func _start_render(job: Dictionary) -> void:
+	hud_layer.visible = false
+	panel.visible = false
+	var win := get_window()
+	win.title = "KRUXVOX — " + tr("Renderizando vídeo")
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1120, 630)
+	win.move_to_center()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	video_render = VideoRender.new()
+	add_child(video_render)
+	if job.is_empty():
+		video_render.fail_without_job()
+		return
+	if job.get("recipe_json") is String:
+		apply_recipe(Presets.from_json(job.recipe_json), true)
+	scene_name = str(job.get("scene_name", scene_name))
+	if job.get("analysis") is Dictionary:
+		audio.merge(job.analysis, true)
+		P.coerce(S.audio_schema(), audio)
+	render_size = Vector2i(int(job.width), int(job.height))
+	scene_vp.scaling_3d_scale = 1.0
+	scene_vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	scene_vp.msaa_3d = Viewport.MSAA_4X
+	scene_vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	scene_vp.use_taa = false
+	post_scale = 1.0
+	_resize()
+	video_render.setup(self, job, display, grade_rect)
 
 
 func _show_intro() -> void:
@@ -672,8 +731,14 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if intro:
-		return   # a intro trata as próprias teclas
+	if intro or video_render:
+		return   # a intro trata as próprias teclas; a renderização não tem atalhos
+	if render_dialog.visible:
+		var rk := event as InputEventKey
+		if rk and rk.pressed and not rk.echo and rk.keycode == KEY_ESCAPE:
+			render_dialog.close()
+			get_viewport().set_input_as_handled()
+		return
 	if settings_menu.visible:
 		# Com o menu aberto, os atalhos do visualizador ficam desligados.
 		var k := event as InputEventKey
@@ -714,6 +779,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			panel.refresh()
 		KEY_O:
 			open_file_dialog()
+		KEY_G:
+			render_dialog.open()
 		KEY_SPACE:
 			analyzer.toggle_pause()
 		KEY_LEFT:

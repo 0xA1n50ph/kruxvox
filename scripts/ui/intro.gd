@@ -23,6 +23,7 @@ const KEYS := [
 	["M", "Usar o som que está tocando no PC"],
 	["O", "Abrir um arquivo de áudio, ou arraste para a janela"],
 	["R", "Gerar uma cena aleatória"],
+	["G", "Gravar a música num vídeo MP4"],
 	["Tab", "Painel de controle"],
 	["Esc", "Configurações"],
 ]

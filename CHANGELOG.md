@@ -5,6 +5,8 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
+- **Render to video:** press `G` (or "Render video" in the control panel) to record a track with the current scene into an MP4: 16:9 1080p for YouTube, 9:16 for Reels, TikTok and Shorts, 1:1, or 4K, at 30 or 60 fps and three quality levels. Rendering runs offline in its own window with a preview and progress, so no frame is dropped however heavy the scene, and the visuals react exactly as they do live. The video is H.264 with the original audio in AAC; FFmpeg (LGPL) now ships with the app to encode it.
+
 ## [0.3.0] - 2026-12-07
 
 - **New version notice:** on launch the app checks GitHub for a newer release and, if there is one, shows a quiet notice in the top-right corner with a link to what's new; closing it hides that version for good. Settings › General shows the current version, a "Check now" button and a switch to turn the check off. Only the request to GitHub's public API is sent.

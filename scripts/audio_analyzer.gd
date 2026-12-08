@@ -7,11 +7,15 @@ extends Node
 ##  - LOOPBACK: o que está tocando na saída padrão do Windows, capturado pelo helper
 ##    tools/loopback/LoopbackCapture.exe e recebido por UDP.
 ##  - MIC: dispositivo de entrada do Windows (microfone, Mixagem estéreo, cabo virtual).
+##  - OFFLINE: arquivo decodificado e analisado em tempo simulado (offline_spectrum.gd),
+##    para a renderização de vídeo; nada toca.
 ## LOOPBACK e MIC passam pelo bus VizLive, que é analisado mas silenciado.
 
 signal beat(strength: float)
 
-enum Source { FILE, LOOPBACK, MIC }
+enum Source { FILE, LOOPBACK, MIC, OFFLINE }
+
+const OfflineSpectrum := preload("res://scripts/offline_spectrum.gd")
 
 const BAND_COUNT := 64
 const MIN_FREQ := 40.0
@@ -60,6 +64,8 @@ var current_file := ""
 var last_error := ""
 
 var _player: AudioStreamPlayer
+var _offline: OfflineSpectrum
+var _offline_length := 0.0
 var _live_player: AudioStreamPlayer
 var _edges := PackedFloat32Array()
 var _tilt := PackedFloat32Array()
@@ -135,8 +141,10 @@ func _create_bus(bus_name: String, silent: bool) -> void:
 func _process(delta: float) -> void:
 	if source == Source.LOOPBACK:
 		_poll_loopback()
+	elif source == Source.OFFLINE:
+		_offline.advance(delta)
 
-	var inst := _get_spectrum()
+	var inst = _get_spectrum()
 	var attack := 1.0 - exp(-delta * attack_speed)
 	var release := 1.0 - exp(-delta * release_speed)
 	var raw_bass := 0.0
@@ -231,7 +239,11 @@ func _detect_beat(raw: float, delta: float) -> void:
 		beat.emit(clampf(raw - avg, 0.0, 1.0))
 
 
-func _get_spectrum() -> AudioEffectSpectrumAnalyzerInstance:
+## O analisador do bus (ou o espectro offline, que tem o mesmo método
+## get_magnitude_for_frequency_range); null quando nada toca.
+func _get_spectrum() -> Object:
+	if source == Source.OFFLINE:
+		return _offline
 	var bus := FILE_BUS
 	if source == Source.FILE:
 		if not _player.playing or _player.stream_paused:
@@ -254,6 +266,25 @@ func load_file(path: String) -> bool:
 	_player.stream = stream
 	_player.stream_paused = false
 	_player.play()
+	current_file = path
+	last_error = ""
+	return true
+
+
+## Renderização de vídeo: analisa o arquivo em tempo simulado a partir de `start_sec`,
+## sem tocar nada. O relógio avança com o delta de cada quadro (--fixed-fps).
+func start_offline(path: String, start_sec := 0.0) -> bool:
+	var stream := _load_stream(path)
+	if stream == null:
+		last_error = tr("Não foi possível abrir: %s (use .wav, .ogg ou .mp3)") % path.get_file()
+		return false
+	_stop_live()
+	_player.stop()
+	_offline = OfflineSpectrum.new()
+	if not _offline.open(stream, start_sec):
+		return false
+	_offline_length = stream.get_length()
+	source = Source.OFFLINE
 	current_file = path
 	last_error = ""
 	return true
@@ -296,11 +327,26 @@ func seek(offset: float) -> void:
 
 
 func get_position() -> float:
+	if source == Source.OFFLINE:
+		return _offline.time
 	return _player.get_playback_position() if _player.playing else 0.0
 
 
 func get_length() -> float:
+	if source == Source.OFFLINE:
+		return _offline_length
 	return _player.stream.get_length() if _player.stream else 0.0
+
+
+## O arquivo tocando (fonte FILE), ou "".
+func playing_file() -> String:
+	return current_file if source == Source.FILE and _player.stream else ""
+
+
+## Duração de um arquivo de áudio sem tocá-lo (0 se não abrir).
+func file_length(path: String) -> float:
+	var stream := _load_stream(path)
+	return stream.get_length() if stream else 0.0
 
 
 func is_paused() -> bool:

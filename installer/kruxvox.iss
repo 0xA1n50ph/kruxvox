@@ -51,6 +51,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 ; Helper de captura de loopback (procurado em loopback\ ao lado do executável).
 Source: "{#SourceDir}\loopback\*"; DestDir: "{app}\loopback"; Flags: ignoreversion recursesubdirs createallsubdirs
+; ffmpeg (LGPL) para "Renderizar vídeo" (procurado em ffmpeg\ ao lado do executável).
+Source: "{#SourceDir}\ffmpeg\*"; DestDir: "{app}\ffmpeg"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Licenças (copiadas para o build pelo workflow)
 Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion

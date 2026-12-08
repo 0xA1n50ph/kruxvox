@@ -32,6 +32,22 @@ The loopback helper is published self-contained, so it carries the .NET 9 runtim
 - Copyright (c) .NET Foundation and Contributors
 - Licence: MIT (<https://github.com/dotnet/runtime/blob/main/LICENSE.TXT>)
 
+### FFmpeg
+
+"Render video" encodes the MP4 with FFmpeg, shipped as `ffmpeg/ffmpeg.exe` and its shared
+libraries (`avcodec`, `avformat`, `avfilter`, `avdevice`, `avutil`, `swresample`, `swscale`).
+KRUXVOX runs it as a separate program and does not link to it.
+
+- Copyright (c) the FFmpeg developers (<https://ffmpeg.org>)
+- Licence: GNU LGPL version 3 or later; the full text ships as `ffmpeg/LICENSE-FFmpeg.txt`
+- Build: the "win64 LGPL shared" build of the 8.1 release branch from
+  [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds), which contains no GPL
+  components (no x264/x265). Its build scripts list every bundled library and its licence.
+- Source code: <https://ffmpeg.org/download.html> (release branch 8.1, tag `n8.1.x`); the exact
+  revision is printed by `ffmpeg -version`.
+- Video is encoded with Windows' own Media Foundation H.264 encoder (`h264_mf`), so no
+  third-party H.264 encoder is used.
+
 ### Geist and Geist Mono
 
 The interface fonts, in `fonts/`.
