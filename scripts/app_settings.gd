@@ -100,12 +100,27 @@ static func defaults() -> Dictionary:
 	d.sound.output_device = DEFAULT_DEVICE
 	d.sound.input_device = DEFAULT_DEVICE
 	d.general.dismissed_update = ""   # versão cujo aviso foi fechado (não volta a aparecer)
+	# Últimas escolhas da janela "Renderizar vídeo" (índices em video_render.gd).
+	# format = proporção (ASPECTS); vcodec/acodec/keyint/audio_kbps também são índices;
+	# bitrate_mbps é o bitrate manual; advanced = acordeão "Opções avançadas" aberto.
+	d.render = {"format": 0, "resolution": 1, "fps": 1, "quality": 1, "folder": "",
+		"container": 0, "vcodec": 0, "encoder": 0, "bitrate_mode": 0, "bitrate_mbps": 50,
+		"keyint": 1, "acodec": 0, "audio_kbps": 3, "advanced": 0}
 	return d
 
 
-## Em --write-movie as configurações salvas são ignoradas (frames reproduzíveis).
+## Em --write-movie e no processo de renderização de vídeo as configurações salvas
+## são ignoradas (frames reproduzíveis) e nada é gravado.
 static func persistence_enabled() -> bool:
-	return Engine.get_write_movie_path() == ""
+	return Engine.get_write_movie_path() == "" and not is_render_process()
+
+
+## Processo aberto por video_render.gd para gravar um vídeo (--render=<job>).
+static func is_render_process() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--render="):
+			return true
+	return false
 
 
 # --- Arquivo -------------------------------------------------------------------
@@ -123,6 +138,9 @@ static func load_into(settings: Dictionary, analysis: Dictionary) -> void:
 	for key in ["output_device", "input_device"]:
 		settings.sound[key] = str(cfg.get_value("sound", key, DEFAULT_DEVICE))
 	settings.general.dismissed_update = str(cfg.get_value("general", "dismissed_update", ""))
+	for key: String in settings.render:
+		var v: Variant = cfg.get_value("render", key, settings.render[key])
+		settings.render[key] = str(v) if key == "folder" else int(v)
 
 
 static func _read_section(cfg: ConfigFile, section: String, values: Dictionary, sch: Array) -> void:
@@ -151,6 +169,8 @@ static func save(settings: Dictionary, analysis: Dictionary) -> void:
 			cfg.set_value(section, key, settings[section][key])
 	for key: String in analysis:
 		cfg.set_value("analysis", key, analysis[key])
+	for key: String in settings.render:
+		cfg.set_value("render", key, settings.render[key])
 	cfg.save(PATH)
 
 

@@ -14,6 +14,9 @@ mono_crash.*.json
 helper/**/bin/
 helper/**/obj/
 /tools/loopback/
+# ffmpeg (LGPL) para "Renderizar vídeo"; o build baixa e inclui. Em desenvolvimento,
+# copie ffmpeg.exe, as DLLs e LICENSE.txt de um build LGPL "shared" para cá.
+/tools/ffmpeg/
 *.user
 .vs/
 

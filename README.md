@@ -45,6 +45,7 @@ Everything is a **recipe**. Each scene is a set of parameters that can be random
 - **3 audio sources**: file (`.wav` / `.ogg` / `.mp3`), **Windows loopback** (whatever is playing on your PC, including FL Studio) and microphone.
 - **Low audio-to-visual latency**: analysis runs before each frame, with a lean FFT and 20 ms WASAPI capture.
 - **Built-in scenes** on keys `1`–`9`, plus scenes saved as JSON.
+- **Render to video**: record a track with the current scene into an MP4 (16:9, 9:16 for Reels/TikTok/Shorts, 1:1 or 4K, 30 or 60 fps), offline and frame-exact, with the original audio.
 
 ## Download
 
@@ -57,6 +58,7 @@ Get the installer or the portable build from the [latest release](https://github
 - [Godot 4.7](https://godotengine.org/)
 - Windows (for loopback capture)
 - [.NET 9 SDK](https://dotnet.microsoft.com/), only needed to capture system audio
+- [FFmpeg](https://ffmpeg.org/), only needed to render videos when running from source: put `ffmpeg.exe` and its DLLs from an LGPL "shared" build (e.g. [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases)) in `tools/ffmpeg/`, or have `ffmpeg` on your PATH. The installer and the portable build already include it.
 
 ### Running
 
@@ -96,6 +98,7 @@ Then press `M` with anything playing: FL Studio, Spotify, YouTube…
 | `P` | Toggle post-processing |
 | `C` | Next palette |
 | `O` | Open audio file |
+| `G` | Render the track to an MP4 video |
 | `Space` | Pause / resume |
 | `←` / `→` | Seek −5 s / +5 s |
 | `M` | Source: system loopback |
@@ -117,6 +120,7 @@ Arguments go after `--`:
 | `--seed=N` | Generate the random combination for seed N |
 | `--panel` | Start with the control panel open |
 | `--response` | Enable "Sound response" mode |
+| `--video` | Open the "Render video" window |
 | `--loopback` | Start capturing system audio |
 
 ### Rendering frames
@@ -166,7 +170,7 @@ helper/               .NET loopback capture
 
 - [x] **Photosensitivity warning**: shown prominently on the opening screen and on the website. (A flash-safe mode shipped in 0.2.0 and was removed: it could not make the visuals safe, and a switch that promises safety without delivering it is worse than a clear warning.)
 - [x] **New version notice**: check the latest GitHub release on launch and show a quiet notice (can be turned off in Settings → General).
-- [ ] **Render a track to video**: pick an audio file, a scene and a format (16:9 for YouTube, 9:16 for Reels and TikTok, 1:1), render offline without dropped frames and mux the audio into an MP4.
+- [x] **Render a track to video**: pick an audio file, a scene and a format (16:9 for YouTube, 9:16 for Reels and TikTok, 1:1), render offline without dropped frames and mux the audio into an MP4.
 - [ ] **BPM detection**: estimate the tempo from the beats already detected, to sync LFOs, transitions and "auto random every N beats".
 - [ ] **MIDI**: FL Studio clock sync (through a virtual port such as loopMIDI) and controller mapping for parameters.
 - [ ] **Modulation matrix**: link any panel parameter to a source (bass, mids, highs, one band, the kick or a tempo-synced LFO) with an amount, through a "mod" button on each parameter.

@@ -19,6 +19,7 @@ const KEYS := [
 	["T", "Mutar"],
 	["Z", "Desfazer"],
 	["V", "Resposta ao som"],
+	["G", "Vídeo"],
 	["1–9", "Cenas"],
 	["H", "Esconder"],
 ]

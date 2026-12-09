@@ -158,6 +158,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou" }
           Get-ChildItem "$env:BUILD_DIR/loopback" -Filter *.pdb | Remove-Item
 
+      - name: Incluir ffmpeg (LGPL)
+        run: |
+          # "Renderizar vídeo" grava MP4 com o ffmpeg (video_render.gd o procura em ffmpeg/ ao lado
+          # do executável). Build "shared" LGPL do FFmpeg-Builds: sem x264/x265 (GPL); o app usa
+          # h264_mf (Media Foundation do Windows) e aac. Só ffmpeg.exe e as DLLs; sem ffplay/ffprobe.
+          $name = "ffmpeg-n8.1-latest-win64-lgpl-shared-8.1"
+          $base = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest"
+          $tmp = Join-Path $env:RUNNER_TEMP "ffmpeg"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Invoke-WebRequest "$base/$name.zip" -OutFile "$tmp/ffmpeg.zip"
+          Invoke-WebRequest "$base/checksums.sha256" -OutFile "$tmp/checksums.sha256"
+          # Confere o download com o SHA-256 publicado na mesma release
+          $line = Get-Content "$tmp/checksums.sha256" | Where-Object { $_ -match "\s\*?$([regex]::Escape("$name.zip"))\s*$" } | Select-Object -First 1
+          if (-not $line) { throw "checksums.sha256 não lista $name.zip" }
+          $expected = ($line -split '\s+')[0].ToLower()
+          $actual = (Get-FileHash "$tmp/ffmpeg.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $expected) { throw "SHA-256 do ffmpeg não confere" }
+          Expand-Archive "$tmp/ffmpeg.zip" -DestinationPath $tmp -Force
+          $src = Join-Path $tmp $name
+          $dst = Join-Path $env:BUILD_DIR "ffmpeg"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Copy-Item "$src/bin/ffmpeg.exe", "$src/bin/*.dll" $dst
+          Copy-Item "$src/LICENSE.txt" (Join-Path $dst "LICENSE-FFmpeg.txt")
+          $encoders = & "$dst/ffmpeg.exe" -hide_banner -encoders
+          if (-not ($encoders | Select-String "h264_mf")) { throw "O ffmpeg baixado não tem h264_mf" }
+          & "$dst/ffmpeg.exe" -hide_banner -version | Select-Object -First 1
+
       - name: Incluir licenças
         run: |
           # O MIT do KRUXVOX, as notices de terceiros (Godot, NAudio, .NET, Geist) e a licença das fontes
