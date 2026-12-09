@@ -291,7 +291,7 @@ func _kill_tween() -> void:
 ## Cliques no fundo (fora do painel): no splash pulam para o menu; no menu, fecham.
 func _on_gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
-	if mb and mb.pressed:
+	if mb and mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		_advance()
 		accept_event()
 

@@ -386,8 +386,10 @@ func is_running() -> bool:
 
 
 func _on_gui_input(event: InputEvent) -> void:
+	# Só clique fecha: a roda do mouse que sobra da rolagem (no fim da lista) também
+	# chega aqui como InputEventMouseButton e não deve fechar o modal.
 	var mb := event as InputEventMouseButton
-	if mb and mb.pressed:
+	if mb and mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		close()
 		accept_event()
 

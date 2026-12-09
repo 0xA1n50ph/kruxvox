@@ -182,8 +182,13 @@ static func launch(job_data: Dictionary) -> int:
 static func read_status() -> Dictionary:
 	if not FileAccess.file_exists(STATUS_PATH):
 		return {}
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(STATUS_PATH))
-	return data if data is Dictionary else {}
+	# O processo de renderização pode estar trocando o arquivo neste instante (leitura
+	# vazia ou cortada): JSON.parse_string imprimiria um erro, então usa a instância,
+	# que só devolve o código. Quem chama mantém o último status válido.
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(STATUS_PATH)) != OK:
+		return {}
+	return json.data if json.data is Dictionary else {}
 
 
 static func request_cancel() -> void:
@@ -525,6 +530,13 @@ func _write_status(force: bool) -> void:
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(STATUS_PATH))
+	# No Windows a troca falha se o app principal estiver lendo o status nesse instante.
+	# Atualizações de progresso podem se perder (vem outra em 250 ms); as finais não.
+	var attempts := 40 if force else 1
+	for i in attempts:
+		if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),
+				ProjectSettings.globalize_path(STATUS_PATH)) == OK:
+			break
+		OS.delay_msec(5)
 	if _view:
 		_view.refresh()

@@ -10,6 +10,14 @@ extends RefCounted
 
 const FFT_SIZE := 1024          # "fft_size" do Godot; a FFT em si tem o dobro
 const BLOCK := FFT_SIZE * 2
+## Quanto a análise "olha à frente" do áudio. Um bloco só é analisado quando termina,
+## então a imagem reagia ~20 ms (0 a ~50 ms) depois da batida. Ao vivo isso não aparece:
+## o analisador do Godot recebe o áudio antes de ele sair da placa de som. No vídeo o
+## player sincroniza áudio e imagem com exatidão, e o atraso ficava visível. Medido no
+## MP4 final (batidas de 60 Hz, 30 e 60 fps, WAV e MP3): com 20 ms a subida do `bass`
+## cai em média junto com a batida (±25 ms, o passo dos blocos de 2048 amostras); com
+## 30 ms a imagem já vinha antes do som.
+const LOOKAHEAD := 0.020
 
 var mix_rate := 44100.0
 ## Segundos de áudio já "tocados" desde o início da renderização.
@@ -49,7 +57,7 @@ func open(stream: AudioStream, start_sec: float) -> bool:
 ## Avança o relógio do áudio e processa os blocos que ficaram completos.
 func advance(delta: float) -> void:
 	time += delta
-	var available := int(floor(time * mix_rate))
+	var available := int(floor((time + LOOKAHEAD) * mix_rate))
 	var target_blocks := available / BLOCK
 	while _blocks_done < target_blocks:
 		_process_block()
