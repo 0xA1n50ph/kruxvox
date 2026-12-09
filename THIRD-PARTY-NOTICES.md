@@ -45,8 +45,11 @@ KRUXVOX runs it as a separate program and does not link to it.
   components (no x264/x265). Its build scripts list every bundled library and its licence.
 - Source code: <https://ffmpeg.org/download.html> (release branch 8.1, tag `n8.1.x`); the exact
   revision is printed by `ffmpeg -version`.
-- Video is encoded with Windows' own Media Foundation H.264 encoder (`h264_mf`), so no
-  third-party H.264 encoder is used.
+- By default video is encoded with Windows' own Media Foundation H.264 encoder (`h264_mf`),
+  so no third-party H.264 encoder is used. The advanced render options can also use the GPU
+  vendors' encoders through FFmpeg (NVENC, AMF, Quick Sync, which load the driver's own
+  libraries), SVT-AV1, and FFmpeg's built-in ProRes and FFV1 encoders, all part of the same
+  LGPL build.
 
 ### Geist and Geist Mono
 

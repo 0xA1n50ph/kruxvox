@@ -70,9 +70,7 @@ func setup(render: Node, preview: Texture2D) -> void:
 	_detail.add_theme_font_size_override("font_size", 12)
 	_detail.add_theme_color_override("font_color", Style.ink(0.55))
 	col.add_child(_detail)
-	var job: Dictionary = render.job
-	_detail.text = "%s\n%d × %d  ·  %d fps  ·  %d kbps" % [str(job.audio).get_file(),
-		int(job.width), int(job.height), int(job.fps), int(job.bitrate_kbps)]
+	refresh_detail()
 
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 6
@@ -123,11 +121,23 @@ func setup(render: Node, preview: Texture2D) -> void:
 	refresh()
 
 
+## Música, tamanho, fps e codec; o encoder aparece quando o ffmpeg já foi escolhido.
+func refresh_detail() -> void:
+	var job: Dictionary = _render.job
+	var line := "%d × %d  ·  %d fps  ·  %s" % [int(job.width), int(job.height), int(job.fps),
+		str(job.get("output", "")).get_extension().to_upper()]
+	if _render.encoder_name != "":
+		line += "  ·  " + _render.encoder_name
+	if int(job.bitrate_kbps) > 0:
+		line += "  ·  %.0f Mbps" % (int(job.bitrate_kbps) / 1000.0)
+	_detail.text = str(job.audio).get_file() + "\n" + line
+
+
 func refresh() -> void:
 	var p: float = _render.progress()
 	_bar.value = p
 	if _render.is_encoding():
-		_title.text = tr("Finalizando o MP4…")
+		_title.text = tr("Finalizando o vídeo…")
 		_percent.text = "100%"
 		_eta.text = ""
 		return

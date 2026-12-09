@@ -101,7 +101,11 @@ static func defaults() -> Dictionary:
 	d.sound.input_device = DEFAULT_DEVICE
 	d.general.dismissed_update = ""   # versão cujo aviso foi fechado (não volta a aparecer)
 	# Últimas escolhas da janela "Renderizar vídeo" (índices em video_render.gd).
-	d.render = {"format": 0, "fps": 1, "quality": 0, "folder": ""}
+	# format = proporção (ASPECTS); vcodec/acodec/keyint/audio_kbps também são índices;
+	# bitrate_mbps é o bitrate manual; advanced = acordeão "Opções avançadas" aberto.
+	d.render = {"format": 0, "resolution": 1, "fps": 1, "quality": 1, "folder": "",
+		"container": 0, "vcodec": 0, "encoder": 0, "bitrate_mode": 0, "bitrate_mbps": 50,
+		"keyint": 1, "acodec": 0, "audio_kbps": 3, "advanced": 0}
 	return d
 
 
