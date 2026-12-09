@@ -45,7 +45,7 @@ Everything is a **recipe**. Each scene is a set of parameters that can be random
 - **3 audio sources**: file (`.wav` / `.ogg` / `.mp3`), **Windows loopback** (whatever is playing on your PC, including FL Studio) and microphone.
 - **Low audio-to-visual latency**: analysis runs before each frame, with a lean FFT and 20 ms WASAPI capture.
 - **Built-in scenes** on keys `1`–`9`, plus scenes saved as JSON.
-- **Render to video**: record a track with the current scene into an MP4 (16:9, 9:16 for Reels/TikTok/Shorts, 1:1 or 4K, 30 or 60 fps), offline and frame-exact, with the original audio.
+- **Render to video**: record a track with the current scene into a video (16:9, 9:16 for Reels/TikTok/Shorts, 1:1 or 4:5, from 720p to 4K, 30 or 60 fps), offline and frame-exact, with the original audio. MP4 with H.264 by default; MOV, MKV and WebM with HEVC, AV1, ProRes or lossless FFV1 under advanced options.
 
 ## Download
 
@@ -98,7 +98,7 @@ Then press `M` with anything playing: FL Studio, Spotify, YouTube…
 | `P` | Toggle post-processing |
 | `C` | Next palette |
 | `O` | Open audio file |
-| `G` | Render the track to an MP4 video |
+| `G` | Render the track to a video |
 | `Space` | Pause / resume |
 | `←` / `→` | Seek −5 s / +5 s |
 | `M` | Source: system loopback |

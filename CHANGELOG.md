@@ -5,7 +5,12 @@ Downloads are on the [releases page](https://github.com/0xA1n50ph/kruxvox/releas
 
 ## [Unreleased]
 
-- **Render to video:** press `G` (or "Render video" in the control panel) to record a track with the current scene into an MP4: 16:9 1080p for YouTube, 9:16 for Reels, TikTok and Shorts, 1:1, or 4K, at 30 or 60 fps and three quality levels. Rendering runs offline in its own window with a preview and progress, so no frame is dropped however heavy the scene, and the visuals react exactly as they do live. The video is H.264 with the original audio in AAC; FFmpeg (LGPL) now ships with the app to encode it.
+## [0.4.0] - 2026-12-09
+
+- **Render to video:** press `G` (or "Render video" in the control panel) to record a track with the current scene into a video file. Pick the format (16:9 for YouTube, 9:16 for Reels, TikTok and Shorts, 1:1 or 4:5 for Instagram) and, separately, the resolution (720p, 1080p, 1440p or 4K), at 30 or 60 fps and four quality levels. Rendering runs offline in its own window with a preview, progress and a cancel button, so no frame is dropped however heavy the scene, and the visuals react as they do live, in sync with the original audio.
+- **High-quality encoding:** bitrates are set high on purpose (1080p60 at about 100 Mbps on Maximum), because the visuals' fine per-pixel detail breaks up at the usual streaming rates. The video card's encoder is used when it is available, with the processor as a fallback.
+- **Advanced video options:** container (MP4, MOV, MKV, WebM), video codec (H.264, H.265/HEVC, AV1, ProRes for editing, FFV1 lossless), encoder (automatic, video card or processor), automatic or manual bitrate, keyframe interval, and audio codec (AAC, Opus, FLAC, 24-bit PCM) with its bitrate. Options that don't fit the chosen container are disabled, and your choices are remembered.
+- **FFmpeg** (LGPL) now ships with the installer and the portable build to encode the videos; its licence is in `THIRD-PARTY-NOTICES.md`.
 
 ## [0.3.0] - 2026-12-07
 
@@ -32,7 +37,8 @@ First public release.
 - Sound response mode, control panel, settings menu, English and Portuguese UI.
 - Windows installer and portable build.
 
-[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/0xA1n50ph/kruxvox/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/0xA1n50ph/kruxvox/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/0xA1n50ph/kruxvox/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/0xA1n50ph/kruxvox/compare/v0.1.0...v0.2.1
 [0.1.0]: https://github.com/0xA1n50ph/kruxvox/releases/tag/v0.1.0
